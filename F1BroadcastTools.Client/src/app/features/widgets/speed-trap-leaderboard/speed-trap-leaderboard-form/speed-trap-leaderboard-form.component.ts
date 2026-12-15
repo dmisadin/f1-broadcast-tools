@@ -1,12 +1,12 @@
 import { Component, computed, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { GameYear } from '../../../shared/models/Enumerations';
-import { RestService } from '../../../core/services/rest.service';
-import { DriverStateService } from '../../../shared/services/states/driver-state.service';
-import { SpeedTrapLeaderboardModel } from '../../../shared/models/speed-trap-leaderboard.model';
+import { GameYear } from '../../../../shared/models/Enumerations';
+import { DriverStateService } from '../../../../shared/services/states/driver-state.service';
+import { SpeedTrapLeaderboardKey, SpeedTrapLeaderboardSettings } from '../speed-trap-leaderboard.model';
+import { WidgetApiService } from '../../widget-api.service';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { CommonModule } from '@angular/common';
-import { LookupDto } from '../../../shared/models/common';
+import { LookupDto } from '../../../../shared/models/common';
 import { RouterLink } from "@angular/router";
 
 @Component({
@@ -26,7 +26,7 @@ export class SpeedTrapLeaderboardFormComponent implements OnInit {
 	})));
 	GameYear = GameYear;
 	constructor(
-		private restService: RestService,
+		private widgetApi: WidgetApiService,
 		private formBuilder: FormBuilder,
 		private driverState: DriverStateService
 	) {	}
@@ -37,7 +37,7 @@ export class SpeedTrapLeaderboardFormComponent implements OnInit {
 		});
 
 		this.isLoading.set(true);
-		this.restService.get<SpeedTrapLeaderboardModel | null>("/widget-state/get-speed-trap-leaderboard-model")
+		this.widgetApi.getSettings<SpeedTrapLeaderboardSettings | null>(SpeedTrapLeaderboardKey)
 			.subscribe({
 				next: res => {
 					if (!res?.selectedVehicles) return;
@@ -59,7 +59,7 @@ export class SpeedTrapLeaderboardFormComponent implements OnInit {
 		const selectedVehicles = this.form.value.selectedVehicles.map((lookup: LookupDto) => Number(lookup.id));
 
 		this.isLoading.set(true);
-		this.restService.post("/widget-state/update-speed-trap-leaderboard", { selectedVehicles: selectedVehicles }).subscribe(() => {
+		this.widgetApi.updateSettings<SpeedTrapLeaderboardSettings>(SpeedTrapLeaderboardKey, { selectedVehicles: selectedVehicles }).subscribe(() => {
 			this.isLoading.set(false);
 		});
 	}

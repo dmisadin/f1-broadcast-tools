@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { SectorTimingComparisonFormComponent } from "./sector-timing-comparison-form/sector-timing-comparison-form.component";
-import { SpeedTrapLeaderboardFormComponent } from "./speed-trap-leaderboard-form/speed-trap-leaderboard-form.component";
+import { SpeedTrapLeaderboardFormComponent } from "../widgets/speed-trap-leaderboard/speed-trap-leaderboard-form/speed-trap-leaderboard-form.component";
 import { TyreStintComparisonFormComponent } from "../widgets/tyre-stint-comparison/tyre-stint-comparison-form/tyre-stint-comparison-form.component";
 
 @Component({

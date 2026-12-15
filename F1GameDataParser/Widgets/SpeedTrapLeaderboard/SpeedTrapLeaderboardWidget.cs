@@ -1,28 +1,31 @@
-﻿using F1GameDataParser.Services;
+using F1GameDataParser.Services;
 using F1GameDataParser.State;
-using F1GameDataParser.State.WidgetStates;
-using F1GameDataParser.ViewModels.SpeedTrapLeaderboard;
+using F1GameDataParser.Widgets.SpeedTrapLeaderboard.Models;
 
-namespace F1GameDataParser.Mapping.ViewModelFactories;
+namespace F1GameDataParser.Widgets.SpeedTrapLeaderboard;
 
-public class SpeedTrapLeaderboardFactory : ViewModelFactoryBase<SpeedTrapCar>
+public class SpeedTrapLeaderboardWidget : IWidget<IList<SpeedTrapCar>>
 {
-    private readonly LapState lapState;
-    private readonly SpeedTrapLeaderboardState speedTrapLeaderboardState;
-    private readonly DriverOverrideService driverOverrideService;
+    public const string WidgetKey = "speed-trap-leaderboard";
 
-    public SpeedTrapLeaderboardFactory(LapState lapState, 
-                                    SpeedTrapLeaderboardState speedTrapLeaderboardState,
-                                    DriverOverrideService driverOverrideService)
+    private readonly LapState lapState;
+    private readonly DriverOverrideService driverOverrideService;
+    private readonly WidgetSettings<SpeedTrapLeaderboardSettings> settings;
+
+    public SpeedTrapLeaderboardWidget(LapState lapState,
+                                      DriverOverrideService driverOverrideService,
+                                      WidgetSettings<SpeedTrapLeaderboardSettings> settings)
     {
         this.lapState = lapState;
-        this.speedTrapLeaderboardState = speedTrapLeaderboardState;
         this.driverOverrideService = driverOverrideService;
+        this.settings = settings;
     }
 
-    public override IList<SpeedTrapCar>? GenerateList()
+    public string Key => WidgetKey;
+
+    public IList<SpeedTrapCar>? GetViewModel()
     {
-        if (lapState?.State == null) 
+        if (lapState?.State == null)
             return null;
 
         var sortedCars = lapState.GetAll().Select((l, index) => new
@@ -39,15 +42,14 @@ public class SpeedTrapLeaderboardFactory : ViewModelFactoryBase<SpeedTrapCar>
             Speed = x.Speed
         });
 
+        var selectedVehicles = settings.Current.SelectedVehicles;
         List<SpeedTrapCar> cars = new List<SpeedTrapCar>();
         int i = 0;
 
-        foreach (var vehicle in sortedCars) 
+        foreach (var vehicle in sortedCars)
         {
             i++;
-            if (i > 5 && (speedTrapLeaderboardState?.State == null
-                      || speedTrapLeaderboardState.State.SelectedVehicles.Count() == 0
-                      || !speedTrapLeaderboardState.State.SelectedVehicles.Contains(vehicle.VehicleIdx)))
+            if (i > 5 && !selectedVehicles.Contains(vehicle.VehicleIdx))
                 continue;
 
             var fastestCar = cars.FirstOrDefault();

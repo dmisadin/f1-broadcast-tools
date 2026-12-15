@@ -1,4 +1,6 @@
-﻿namespace F1GameDataParser.ViewModels.SpeedTrapLeaderboard
+﻿using F1GameDataParser.ViewModels;
+
+namespace F1GameDataParser.Widgets.SpeedTrapLeaderboard.Models
 {
     public class SpeedTrapCar
     {

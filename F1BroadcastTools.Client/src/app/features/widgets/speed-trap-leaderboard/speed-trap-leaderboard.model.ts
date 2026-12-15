@@ -1,4 +1,6 @@
-import { DriverBasicDetails } from "./driver.model";
+import { DriverBasicDetails } from "../../../shared/models/driver.model";
+
+export const SpeedTrapLeaderboardKey = 'speed-trap-leaderboard';
 
 export interface SpeedTrapLeaderboard {
     vehicleIdx: number;
@@ -8,6 +10,6 @@ export interface SpeedTrapLeaderboard {
     needDivider: boolean;
 }
 
-export interface SpeedTrapLeaderboardModel {
+export interface SpeedTrapLeaderboardSettings {
     selectedVehicles: number[];
 }
