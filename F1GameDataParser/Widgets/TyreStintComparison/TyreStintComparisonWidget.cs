@@ -3,10 +3,11 @@ using F1GameDataParser.GameProfiles.F1Common.Constants;
 using F1GameDataParser.Models.SessionHistory;
 using F1GameDataParser.Services;
 using F1GameDataParser.State;
+using F1GameDataParser.Widgets.TyreStintComparison.Models;
 
 namespace F1GameDataParser.Widgets.TyreStintComparison;
 
-public class TyreStintComparisonWidget : IWidget<TyreStintComparison>
+public class TyreStintComparisonWidget : IWidget<TyreStintComparisonViewModel>
 {
     public const string WidgetKey = "tyre-stint-comparison";
 
@@ -31,7 +32,7 @@ public class TyreStintComparisonWidget : IWidget<TyreStintComparison>
 
     public string Key => WidgetKey;
 
-    public TyreStintComparison? GetViewModel()
+    public TyreStintComparisonViewModel? GetViewModel()
     {
         if (sessionHistoryState?.State == null)
             return null;
@@ -112,7 +113,7 @@ public class TyreStintComparisonWidget : IWidget<TyreStintComparison>
 
         pitStopLapMarkers.Add(totalLaps);
 
-        return new TyreStintComparison
+        return new TyreStintComparisonViewModel
         {
             TotalLaps = totalLaps,
             Cars = cars,

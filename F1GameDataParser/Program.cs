@@ -59,7 +59,6 @@ builder.Services.AddTransient<TimingTowerFactory>();
 builder.Services.AddTransient<MinimapFactory>();
 builder.Services.AddTransient<StopwatchFactory>();
 builder.Services.AddTransient<HaloTelemetryDashboardFactory>();
-builder.Services.AddTransient<WeatherForecastFactory>();
 builder.Services.AddTransient<SectorTimingComparisonFactory>();
 builder.Services.AddTransient<SpeedDifferenceFactory>();
 builder.Services.AddTransient<SpeedTrapLeaderboardFactory>();

@@ -1,5 +1,6 @@
 using F1GameDataParser.Database.Dtos;
 using F1GameDataParser.Services;
+using F1GameDataParser.Widgets.TyreStintComparison.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace F1GameDataParser.Widgets.TyreStintComparison;

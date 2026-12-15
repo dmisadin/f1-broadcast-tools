@@ -1,7 +1,6 @@
 ﻿using F1GameDataParser.Mapping.ViewModelFactories;
 using F1GameDataParser.ViewModels.SectorTimingComparison;
 using F1GameDataParser.ViewModels.SpeedTrapLeaderboard;
-using F1GameDataParser.ViewModels.WeatherForecast;
 using Microsoft.AspNetCore.Mvc;
 
 namespace F1GameDataParser.Controllers
@@ -10,23 +9,14 @@ namespace F1GameDataParser.Controllers
     [ApiController]
     public class StaticWidgetController : ControllerBase
     {
-        private readonly WeatherForecastFactory weatherForecastFactory;
         private readonly SectorTimingComparisonFactory sectorTimingComparisonFactory;
         private readonly SpeedTrapLeaderboardFactory speedTrapLeaderboardFactory;
 
-        public StaticWidgetController(WeatherForecastFactory weatherForecastFactory,
-                                      SectorTimingComparisonFactory sectorTimingComparisonFactory,
+        public StaticWidgetController(SectorTimingComparisonFactory sectorTimingComparisonFactory,
                                       SpeedTrapLeaderboardFactory speedTrapLeaderboardFactory)
         {
-            this.weatherForecastFactory = weatherForecastFactory;
             this.sectorTimingComparisonFactory = sectorTimingComparisonFactory;
             this.speedTrapLeaderboardFactory = speedTrapLeaderboardFactory;
-        }
-
-        [HttpGet("weather-forecast")]
-        public WeatherForecast? GetWeatherForecast()
-        {
-            return weatherForecastFactory.Generate();
         }
 
         [HttpGet("previous-lap-sector-comparison")]

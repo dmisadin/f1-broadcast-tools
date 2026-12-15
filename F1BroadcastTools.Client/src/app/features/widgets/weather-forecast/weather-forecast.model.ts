@@ -1,4 +1,6 @@
-import { SessionType, Weather } from "./Enumerations";
+import { SessionType, Weather } from "../../../shared/models/Enumerations";
+
+export const WeatherForecastKey = 'weather-forecast';
 
 export interface WeatherForecast {
     samples: WeatherForecastSample[];
