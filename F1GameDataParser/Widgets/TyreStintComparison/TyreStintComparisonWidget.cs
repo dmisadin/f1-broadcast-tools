@@ -1,45 +1,47 @@
-﻿using F1GameDataParser.Enums;
+using F1GameDataParser.Enums;
 using F1GameDataParser.GameProfiles.F1Common.Constants;
 using F1GameDataParser.Models.SessionHistory;
 using F1GameDataParser.Services;
 using F1GameDataParser.State;
-using F1GameDataParser.State.WidgetStates;
-using F1GameDataParser.ViewModels.TyreStintComparison;
 
-namespace F1GameDataParser.Mapping.ViewModelFactories;
+namespace F1GameDataParser.Widgets.TyreStintComparison;
 
-public class TyreStintComparisonFactory : ViewModelFactoryBase<TyreStintComparison>
+public class TyreStintComparisonWidget : IWidget<TyreStintComparison>
 {
+    public const string WidgetKey = "tyre-stint-comparison";
+
     private readonly SessionHistoryState sessionHistoryState;
-    private readonly TyreStintComparisonState tyreStintComparisonState;
     private readonly SessionState sessionState;
     private readonly LapState lapState;
     private readonly DriverOverrideService driverOverrideService;
+    private readonly WidgetSettings<TyreStintComparisonSettings> settings;
 
-    public TyreStintComparisonFactory(SessionHistoryState sessionHistoryState,
-                                      TyreStintComparisonState tyreStintComparisonState,
-                                      SessionState sessionState,
-                                      LapState lapState,
-                                      DriverOverrideService driverOverrideService)
+    public TyreStintComparisonWidget(SessionHistoryState sessionHistoryState,
+                                     SessionState sessionState,
+                                     LapState lapState,
+                                     DriverOverrideService driverOverrideService,
+                                     WidgetSettings<TyreStintComparisonSettings> settings)
     {
         this.sessionHistoryState = sessionHistoryState;
-        this.tyreStintComparisonState = tyreStintComparisonState;
         this.sessionState = sessionState;
         this.lapState = lapState;
         this.driverOverrideService = driverOverrideService;
+        this.settings = settings;
     }
 
-    public override TyreStintComparison? Generate()
+    public string Key => WidgetKey;
+
+    public TyreStintComparison? GetViewModel()
     {
-        if (sessionHistoryState?.State == null) 
+        if (sessionHistoryState?.State == null)
             return null;
 
         List<int> carIdxs = new List<int>();
+        var selectedVehicles = settings.Current.SelectedVehicles;
 
-        if (tyreStintComparisonState?.State != null
-            && tyreStintComparisonState.State.SelectedVehicles.Count() > 0)
+        if (selectedVehicles.Count > 0)
         {
-            carIdxs = tyreStintComparisonState.State.SelectedVehicles;
+            carIdxs.AddRange(selectedVehicles);
         }
         else if (sessionState?.State != null)
         {
@@ -51,7 +53,6 @@ public class TyreStintComparisonFactory : ViewModelFactoryBase<TyreStintComparis
         }
         else
             return null;
-
 
         var selectedVehicleSessionHistories = sessionHistoryState.GetModels(carIdxs);
         byte currentLap = lapState.GetLeadingLapNumber();
@@ -79,10 +80,10 @@ public class TyreStintComparisonFactory : ViewModelFactoryBase<TyreStintComparis
 
                 if (endLap == null && hasFinished)
                 {
-                    endLap = v.LapHistoryDetails.Select((l, index) => new 
-                                                { 
-                                                    LapIndex = (byte)index, 
-                                                    l.LapTimeInMS 
+                    endLap = v.LapHistoryDetails.Select((l, index) => new
+                                                {
+                                                    LapIndex = (byte)index,
+                                                    l.LapTimeInMS
                                                 })
                                                 .FirstOrDefault(l => l.LapTimeInMS == 0)
                                                 ?.LapIndex;

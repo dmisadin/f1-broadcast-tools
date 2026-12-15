@@ -13,6 +13,7 @@ using F1GameDataParser.Startup;
 using F1GameDataParser.State;
 using F1GameDataParser.State.ComputedStates;
 using F1GameDataParser.State.WidgetStates;
+using F1GameDataParser.Widgets;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -53,7 +54,6 @@ builder.Services.AddSingleton<DriversOnFlyingLapState>();
 builder.Services.AddSingleton<FastestSectorTimeState>();
 builder.Services.AddSingleton<SectorTimingComparisonState>();
 builder.Services.AddSingleton<SpeedTrapLeaderboardState>();
-builder.Services.AddSingleton<TyreStintComparisonState>();
 
 builder.Services.AddTransient<TimingTowerFactory>();
 builder.Services.AddTransient<MinimapFactory>();
@@ -63,9 +63,10 @@ builder.Services.AddTransient<WeatherForecastFactory>();
 builder.Services.AddTransient<SectorTimingComparisonFactory>();
 builder.Services.AddTransient<SpeedDifferenceFactory>();
 builder.Services.AddTransient<SpeedTrapLeaderboardFactory>();
-builder.Services.AddTransient<TyreStintComparisonFactory>();
-builder.Services.AddTransient<DriverOverrideService>(); 
+builder.Services.AddTransient<DriverOverrideService>();
 builder.Services.AddTransient<DriverDetailService>();
+
+builder.Services.AddWidgets();
 
 builder.Services.AddSingleton<WebSocketConnectionManager>();
 builder.Services.AddSingleton<WebSocketBroadcastService>();

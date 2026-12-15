@@ -1,12 +1,13 @@
 import { Component, computed, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
-import { GameYear } from '../../../shared/models/Enumerations';
-import { RestService } from '../../../core/services/rest.service';
-import { DriverStateService } from '../../../shared/services/states/driver-state.service';
+import { GameYear } from '../../../../shared/models/Enumerations';
+import { DriverStateService } from '../../../../shared/services/states/driver-state.service';
 import { NgSelectComponent } from '@ng-select/ng-select';
 import { CommonModule } from '@angular/common';
-import { LookupDto } from '../../../shared/models/common';
+import { LookupDto } from '../../../../shared/models/common';
 import { RouterLink, RouterModule } from "@angular/router";
+import { WidgetApiService } from '../../widget-api.service';
+import { TyreStintComparisonKey } from '../tyre-stint-comparison.model';
 
 @Component({
 	selector: 'tyre-stint-comparison-form',
@@ -25,7 +26,7 @@ export class TyreStintComparisonFormComponent implements OnInit {
 	})));
 	GameYear = GameYear;
 
-	constructor (private restService: RestService,
+	constructor (private widgetApi: WidgetApiService,
 		private formBuilder: FormBuilder,
 		private driverState: DriverStateService) 
 	{ }
@@ -36,7 +37,7 @@ export class TyreStintComparisonFormComponent implements OnInit {
 		});
 
 		this.isLoading.set(true);
-		this.restService.get<LookupDto[]>("/widget-state/get-tyre-stint-comparison-lookup")
+		this.widgetApi.getSettings<LookupDto[]>(TyreStintComparisonKey)
 			.subscribe({
 				next: res => this.form.setValue({ selectedVehicles: res }),
 				error: () => this.isLoading.set(false),
@@ -48,7 +49,7 @@ export class TyreStintComparisonFormComponent implements OnInit {
 		const selectedVehicles = this.form.value.selectedVehicles.map((lookup: LookupDto) => Number(lookup.id));
 
 		this.isLoading.set(true);
-		this.restService.post("/widget-state/update-tyre-stint-comparison", selectedVehicles ).subscribe(() => {
+		this.widgetApi.updateSettings(TyreStintComparisonKey, selectedVehicles).subscribe(() => {
 			this.isLoading.set(false);
 		});
 	}

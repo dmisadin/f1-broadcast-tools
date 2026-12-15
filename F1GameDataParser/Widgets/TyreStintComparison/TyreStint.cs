@@ -1,7 +1,7 @@
 ﻿using F1GameDataParser.Enums;
 using F1GameDataParser.GameProfiles.F1Common.Constants;
 
-namespace F1GameDataParser.ViewModels.TyreStintComparison
+namespace F1GameDataParser.Widgets.TyreStintComparison
 {
     public class TyreStint
     {

@@ -1,4 +1,6 @@
-import { DriverBasicDetails } from "./driver.model";
+import { DriverBasicDetails } from "../../../shared/models/driver.model";
+
+export const TyreStintComparisonKey = 'tyre-stint-comparison';
 
 export interface TyreStintComparison {
     totalLaps: number;

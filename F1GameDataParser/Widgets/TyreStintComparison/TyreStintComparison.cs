@@ -1,4 +1,4 @@
-﻿namespace F1GameDataParser.ViewModels.TyreStintComparison
+﻿namespace F1GameDataParser.Widgets.TyreStintComparison
 {
     public class TyreStintComparison
     {
