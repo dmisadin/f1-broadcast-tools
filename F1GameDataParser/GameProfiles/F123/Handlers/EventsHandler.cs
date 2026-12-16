@@ -2,7 +2,7 @@
 using F1GameDataParser.GameProfiles.F123.Packets.Event;
 using F1GameDataParser.GameProfiles.F1Common;
 using F1GameDataParser.Models.Event;
-using F1GameDataParser.Services;
+using F1GameDataParser.Widgets.SessionEvents;
 
 namespace F1GameDataParser.GameProfiles.F123.Handlers
 {

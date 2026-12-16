@@ -1,8 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { RestService } from '../../../core/services/rest.service';
 import { GameYear } from '../../../shared/models/Enumerations';
 import { WidgetBaseComponent } from '../widget-base.component';
-import { TyreStintComparison } from '../../../shared/models/tyre-stint-comparison.model';
+import { WidgetApiService } from '../widget-api.service';
+import { TyreStintComparison, TyreStintComparisonKey } from './tyre-stint-comparison.model';
 import { TeamLogoComponent } from "../../../shared/components/game/team-logo/team-logo.component";
 
 @Component({
@@ -12,7 +12,7 @@ import { TeamLogoComponent } from "../../../shared/components/game/team-logo/tea
 	styleUrl: './tyre-stint-comparison.component.css'
 })
 export class TyreStintComparisonComponent extends WidgetBaseComponent<TyreStintComparison> {
-	private restService = inject(RestService);
+	private widgetApi = inject(WidgetApiService);
 
 	state = signal<TyreStintComparison | null>(null);
 	doesLapHavePitStop = computed(() => {
@@ -27,11 +27,8 @@ export class TyreStintComparisonComponent extends WidgetBaseComponent<TyreStintC
 	});
 
 	ngOnInit(): void {
-		this.restService.get<TyreStintComparison>("/static-widget/get-tyre-stint-comparison")
-			.subscribe(res => 
-			{
-				this.setState(res);
-			}); 
+		this.widgetApi.getData<TyreStintComparison>(TyreStintComparisonKey)
+			.subscribe(res => this.setState(res));
 	}
 
 	protected override setState(data: TyreStintComparison): void {

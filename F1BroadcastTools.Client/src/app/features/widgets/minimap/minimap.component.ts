@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, OnDestroy, OnInit, signal } from "@angular/core";
 import { WebSocketService } from "../../../core/services/websocket.service";
-import { Minimap, MinimapCar } from "../../../shared/models/Minimap";
+import { Minimap, MinimapCar, MinimapKey } from "./minimap.model";
 import { WidgetBaseComponent } from "../widget-base.component";
+import { WidgetApiService } from "../widget-api.service";
 import { CommonModule } from "@angular/common";
 
 @Component({
@@ -25,7 +26,8 @@ export class MinimapComponent extends WidgetBaseComponent<Minimap> implements On
         return `images/tracks/${trackId}.svg`
     });
 
-    constructor(private webSocketService: WebSocketService<Minimap>) { super(); }
+    constructor(private webSocketService: WebSocketService<Minimap>,
+                private widgetApi: WidgetApiService) { super(); }
 
     ngOnInit(): void {
         const placeholder = this.placeholderData();
@@ -34,7 +36,7 @@ export class MinimapComponent extends WidgetBaseComponent<Minimap> implements On
             return;
         }
 
-        this.webSocketService.connect('ws://localhost:5000/ws/minimap');
+        this.webSocketService.connect(this.widgetApi.getSocketUrl(MinimapKey));
 
         this.webSocketService.onMessage().subscribe((data: Minimap) => {
             this.setState(data);

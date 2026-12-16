@@ -1,4 +1,5 @@
-﻿using F1GameDataParser.Database.Entities.Widgets;
+﻿using F1GameDataParser.Widgets;
+using F1GameDataParser.Widgets.SessionEvents;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.WebSockets;
 
@@ -15,28 +16,22 @@ public class WebSocketController : ControllerBase
         this.webSocketConnectionManager = webSocketConnectionManager;
     }
 
-    [HttpGet("timing-tower")]
-    public async Task ConnectTimingTower() => await HandleConnection(WidgetType.TimingTower);
+    [HttpGet("{key}")]
+    public async Task Connect(string key, [FromServices] IEnumerable<IWidget<object>> widgets)
+    {
+        if (!widgets.Any(w => w.Key == key))
+        {
+            HttpContext.Response.StatusCode = 404;
+            return;
+        }
 
-    [HttpGet("minimap")]
-    public async Task ConnectMinimap() => await HandleConnection(WidgetType.Minimap);
+        await HandleConnection(key);
+    }
 
-    [HttpGet("stopwatch-spectated")]
-    public async Task ConnectStopwatchSpectated() => await HandleConnection(WidgetType.StopwatchSpectated);
+    [HttpGet(SessionEventService.WidgetKey)]
+    public async Task ConnectSessionEvents() => await HandleConnection(SessionEventService.WidgetKey, bufferSize: 100);
 
-    [HttpGet("stopwatch-list")]
-    public async Task ConnectStopwatchList() => await HandleConnection(WidgetType.StopwatchList);
-
-    [HttpGet("halo-telemetry")]
-    public async Task ConnectHaloTelemetry() => await HandleConnection(WidgetType.HaloTelemetry);
-
-    [HttpGet("speed-difference")]
-    public async Task ConnectSpeedDifference() => await HandleConnection(WidgetType.SpeedDifference);
-
-    [HttpGet("session-events")]
-    public async Task ConnectSessionEvents() => await HandleConnection(WidgetType.SessionEvents);
-
-    private async Task HandleConnection(WidgetType widgetType)
+    private async Task HandleConnection(string widgetType, int bufferSize = 1)
     {
         if (!HttpContext.WebSockets.IsWebSocketRequest)
         {
@@ -44,8 +39,12 @@ public class WebSocketController : ControllerBase
             return;
         }
 
-        var socket = await HttpContext.WebSockets.AcceptWebSocketAsync();
-        webSocketConnectionManager.AddSocket(widgetType, socket);
+        using var socket = await HttpContext.WebSockets.AcceptWebSocketAsync();
+        using var sendCancellation = CancellationTokenSource.CreateLinkedTokenSource(HttpContext.RequestAborted);
+        var connection = new WebSocketConnection(socket, bufferSize);
+
+        webSocketConnectionManager.AddConnection(widgetType, connection);
+        var sending = connection.RunSendLoopAsync(sendCancellation.Token);
         Console.WriteLine($"[WebSocket] {widgetType} connected");
 
         var buffer = new byte[512];
@@ -58,9 +57,19 @@ public class WebSocketController : ControllerBase
                     break;
             }
         }
+        catch (WebSocketException) { }
+        catch (OperationCanceledException) { }
         finally
         {
-            webSocketConnectionManager.RemoveSocket(widgetType, socket);
+            webSocketConnectionManager.RemoveConnection(widgetType, connection);
+            connection.Complete();
+            sendCancellation.Cancel();
+            try
+            {
+                await sending;
+            }
+            catch (OperationCanceledException) { }
+            catch (WebSocketException) { }
             try
             {
                 await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Closing", CancellationToken.None);
