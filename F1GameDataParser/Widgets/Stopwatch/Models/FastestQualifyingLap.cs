@@ -1,4 +1,6 @@
-﻿namespace F1GameDataParser.ViewModels.Stopwatch
+﻿using F1GameDataParser.ViewModels;
+
+namespace F1GameDataParser.Widgets.Stopwatch.Models
 {
     public class FastestQualifyingLap
     {

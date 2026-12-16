@@ -1,5 +1,4 @@
-﻿using F1GameDataParser.Mapping.ViewModelFactories;
-using F1GameDataParser.Widgets;
+﻿using F1GameDataParser.Widgets;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System.Net.WebSockets;
@@ -10,7 +9,6 @@ public class WebSocketBroadcastService : BackgroundService
 {
     private readonly WebSocketConnectionManager _connections;
     private readonly IServiceScopeFactory _scopeFactory;
-    private readonly StopwatchFactory _stopwatchFactory;
 
     private readonly JsonSerializerOptions _jsonOptions = new()
     {
@@ -20,12 +18,10 @@ public class WebSocketBroadcastService : BackgroundService
     private readonly SemaphoreSlim broadcastLock = new(1, 1);
 
     public WebSocketBroadcastService(WebSocketConnectionManager connections,
-                                       IServiceScopeFactory scopeFactory,
-                                       StopwatchFactory stopwatchFactory)
+                                       IServiceScopeFactory scopeFactory)
     {
         _connections = connections;
         _scopeFactory = scopeFactory;
-        _stopwatchFactory = stopwatchFactory;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -43,12 +39,7 @@ public class WebSocketBroadcastService : BackgroundService
                 {
                     object? data = widgets.TryGetValue(widget, out var registeredWidget)
                         ? registeredWidget.GetViewModel()
-                        : widget switch
-                        {
-                            "stopwatch-spectated" => _stopwatchFactory.GenerateSpectated(),
-                            "stopwatch-list" => _stopwatchFactory.Generate(),
-                            _ => null
-                        };
+                        : null;
 
                     if (data is not null)
                         await BroadcastAsync(widget, data, stoppingToken);

@@ -28,12 +28,6 @@ public class WebSocketController : ControllerBase
         await HandleConnection(key);
     }
 
-    [HttpGet("stopwatch-spectated")]
-    public async Task ConnectStopwatchSpectated() => await HandleConnection("stopwatch-spectated");
-
-    [HttpGet("stopwatch-list")]
-    public async Task ConnectStopwatchList() => await HandleConnection("stopwatch-list");
-
     [HttpGet(SessionEventService.SocketKey)]
     public async Task ConnectSessionEvents() => await HandleConnection(SessionEventService.SocketKey);
 
