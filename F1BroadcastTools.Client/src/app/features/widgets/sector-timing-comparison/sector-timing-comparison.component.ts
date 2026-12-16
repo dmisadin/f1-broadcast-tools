@@ -1,7 +1,7 @@
 import { Component, computed, OnInit, signal } from '@angular/core';
-import { DriverPreviousLapDetails, PreviousLapSectorComparison } from '../../../shared/models/previous-lap-sector-comparison.model';
+import { DriverPreviousLapDetails, PreviousLapSectorComparison, SectorTimingComparisonKey } from './sector-timing-comparison.model';
 import { WidgetBaseComponent } from '../widget-base.component';
-import { RestService } from '../../../core/services/rest.service';
+import { WidgetApiService } from '../widget-api.service';
 import { CommonModule } from '@angular/common';
 import { TeamLogoComponent } from "../../../shared/components/game/team-logo/team-logo.component";
 import { GameYear } from '../../../shared/models/Enumerations';
@@ -36,10 +36,10 @@ export class SectorTimingComparisonComponent
 
     GameYear = GameYear;
 
-    constructor(private restService: RestService) { super(); }
+    constructor(private widgetApi: WidgetApiService) { super(); }
 
     ngOnInit(): void {
-        this.restService.get<PreviousLapSectorComparison | null>("/static-widget/previous-lap-sector-comparison")
+        this.widgetApi.getData<PreviousLapSectorComparison | null>(SectorTimingComparisonKey)
             .subscribe(data => data && this.setState(data));
     }
 

@@ -1,41 +1,44 @@
-﻿using F1GameDataParser.Enums;
+using F1GameDataParser.Enums;
 using F1GameDataParser.Services;
 using F1GameDataParser.State;
 using F1GameDataParser.State.ComputedStates;
-using F1GameDataParser.State.WidgetStates;
 using F1GameDataParser.Utility;
-using F1GameDataParser.ViewModels.SectorTimingComparison;
+using F1GameDataParser.Widgets.SectorTimingComparison.Models;
 
-namespace F1GameDataParser.Mapping.ViewModelFactories;
+namespace F1GameDataParser.Widgets.SectorTimingComparison;
 
-public class SectorTimingComparisonFactory : ViewModelFactoryBase<SectorTimingComparison>
+public class SectorTimingComparisonWidget : IWidget<SectorTimingComparisonViewModel>
 {
-    private readonly SectorTimingComparisonState sectorTimingComparisonState;
+    public const string WidgetKey = "sector-timing-comparison";
+
     private readonly LatestLapTimeState latestLapTimeState;
     private readonly SessionHistoryState sessionHistoryState;
     private readonly SessionState sessionState;
     private readonly LapState lapState;
     private readonly CarStatusState carStatusState;
     private readonly DriverOverrideService driverOverrideService;
+    private readonly WidgetSettings<SectorTimingComparisonSettings> settings;
 
-    public SectorTimingComparisonFactory(SectorTimingComparisonState sectorTimingComparisonState,
-                                        LatestLapTimeState latestLapTimeState,
+    public SectorTimingComparisonWidget(LatestLapTimeState latestLapTimeState,
                                         SessionHistoryState sessionHistoryState,
                                         SessionState sessionState,
                                         LapState lapState,
                                         CarStatusState carStatusState,
-                                        DriverOverrideService driverOverrideService)
+                                        DriverOverrideService driverOverrideService,
+                                        WidgetSettings<SectorTimingComparisonSettings> settings)
     {
-        this.sectorTimingComparisonState = sectorTimingComparisonState;
         this.latestLapTimeState = latestLapTimeState; // use only for qualifying
         this.sessionHistoryState = sessionHistoryState;
         this.sessionState = sessionState; // get sessiontype Q or Race
         this.lapState = lapState;
         this.carStatusState = carStatusState;
         this.driverOverrideService = driverOverrideService;
+        this.settings = settings;
     }
 
-    public override SectorTimingComparison? Generate()
+    public string Key => WidgetKey;
+
+    public SectorTimingComparisonViewModel? GetViewModel()
     {
         if (latestLapTimeState?.State == null
             || sessionHistoryState?.State == null
@@ -44,12 +47,14 @@ public class SectorTimingComparisonFactory : ViewModelFactoryBase<SectorTimingCo
             || carStatusState?.State == null)
             return null;
 
-        var vehicleIdx = sectorTimingComparisonState?.State?.VehicleIdx ?? sessionState.State.SpectatorCarIndex;
+        var currentSettings = settings.Current;
+
+        var vehicleIdx = currentSettings.VehicleIdx ?? sessionState.State.SpectatorCarIndex;
 
         if (!lapState.State.TryGetValue(vehicleIdx, out var lapDetails))
             return null;
 
-        var comparingVehicleIdx = sectorTimingComparisonState?.State?.ComparingVehicleIdx ?? lapState.GetVehicleIdxAtPosition(lapDetails.CarPosition + 1);
+        var comparingVehicleIdx = currentSettings.ComparingVehicleIdx ?? lapState.GetVehicleIdxAtPosition(lapDetails.CarPosition + 1);
 
         if (comparingVehicleIdx == null)
             return null;
@@ -61,7 +66,7 @@ public class SectorTimingComparisonFactory : ViewModelFactoryBase<SectorTimingCo
 
         var sessionHistory = sessionHistoryState.GetModel(vehicleIdx);
 
-        var previousLapAndIndex = sectorTimingComparisonState?.State?.LapNumber is int lapNumber
+        var previousLapAndIndex = currentSettings.LapNumber is int lapNumber
             ? sessionHistory?.LapHistoryDetails
                 .Select((lap, idx) => new { lap, idx })
                 .ElementAtOrDefault(lapNumber - 1)
@@ -101,7 +106,7 @@ public class SectorTimingComparisonFactory : ViewModelFactoryBase<SectorTimingCo
         var tyreUsedInTheLap = sessionHistory?.TyreStintHistoryDetails.FirstOrDefault(t => lapIndex <= t.EndLap)?.TyreVisualCompound;
         var comparingTyreUsedInTheLap = comparingSessionHistory?.TyreStintHistoryDetails.FirstOrDefault(t => lapIndex <= t.EndLap)?.TyreVisualCompound;
 
-        return new SectorTimingComparison
+        return new SectorTimingComparisonViewModel
         {
             LapNumber = lapIndex + 1,
             DriverPreviousLapDetails = new DriverPreviousLapDetails

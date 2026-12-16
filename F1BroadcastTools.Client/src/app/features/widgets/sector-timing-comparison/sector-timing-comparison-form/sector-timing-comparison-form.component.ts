@@ -1,11 +1,11 @@
 import { Component, computed, OnInit, signal } from '@angular/core';
-import { RestService } from '../../../core/services/rest.service';
+import { WidgetApiService } from '../../widget-api.service';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { DriverStateService } from '../../../shared/services/states/driver-state.service';
+import { DriverStateService } from '../../../../shared/services/states/driver-state.service';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { TeamLogoComponent } from "../../../shared/components/game/team-logo/team-logo.component";
-import { GameYear } from '../../../shared/models/Enumerations';
-import { SectorTimingComparisonModel } from '../../../shared/models/sector-comparison.model';
+import { TeamLogoComponent } from "../../../../shared/components/game/team-logo/team-logo.component";
+import { GameYear } from '../../../../shared/models/Enumerations';
+import { SectorTimingComparisonKey, SectorTimingComparisonSettings } from '../sector-timing-comparison.model';
 import { RouterLink } from '@angular/router';
 
 @Component({
@@ -26,7 +26,7 @@ export class SectorTimingComparisonFormComponent implements OnInit {
     selectedVehicleIdx = signal<number | null>(null);
     GameYear = GameYear;
 
-    constructor(private restService: RestService,
+    constructor(private widgetApi: WidgetApiService,
         private formBuilder: FormBuilder,
         private driverState: DriverStateService) {
     }
@@ -38,7 +38,7 @@ export class SectorTimingComparisonFormComponent implements OnInit {
             lapNumber: [null, Validators.max(255)]
         });
         this.isLoading.set(true);
-        this.restService.get<SectorTimingComparisonModel | null>("/widget-state/get-sector-timing-comparison-model").subscribe(res => {
+        this.widgetApi.getSettings<SectorTimingComparisonSettings | null>(SectorTimingComparisonKey).subscribe(res => {
             this.isLoading.set(false);
             if (!res) return;
             this.form.patchValue({
@@ -54,7 +54,7 @@ export class SectorTimingComparisonFormComponent implements OnInit {
     }
 
     onFormSubmit() {
-        const formValue = this.form.value as SectorTimingComparisonModel;
+        const formValue = this.form.value as SectorTimingComparisonSettings;
         const body = {
             vehicleIdx: formValue.vehicleIdx ? Number(formValue.vehicleIdx) : null,
             comparingVehicleIdx: formValue.comparingVehicleIdx ? Number(formValue.comparingVehicleIdx) : null,
@@ -62,7 +62,7 @@ export class SectorTimingComparisonFormComponent implements OnInit {
         };
 
         this.isLoading.set(true);
-        this.restService.post("/widget-state/update-sector-timing-comparison", body).subscribe(() => {
+        this.widgetApi.updateSettings<SectorTimingComparisonSettings>(SectorTimingComparisonKey, body).subscribe(() => {
             this.isLoading.set(false);
         });
     }
