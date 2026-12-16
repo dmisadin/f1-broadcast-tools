@@ -28,9 +28,6 @@ public class WebSocketController : ControllerBase
         await HandleConnection(key);
     }
 
-    [HttpGet("minimap")]
-    public async Task ConnectMinimap() => await HandleConnection("minimap");
-
     [HttpGet("stopwatch-spectated")]
     public async Task ConnectStopwatchSpectated() => await HandleConnection("stopwatch-spectated");
 

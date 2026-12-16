@@ -10,7 +10,6 @@ public class WebSocketBroadcastService : BackgroundService
 {
     private readonly WebSocketConnectionManager _connections;
     private readonly IServiceScopeFactory _scopeFactory;
-    private readonly MinimapFactory _minimapFactory;
     private readonly StopwatchFactory _stopwatchFactory;
     private readonly HaloTelemetryDashboardFactory _haloTelemetryDashboardFactory;
     private readonly SpeedDifferenceFactory _speedDifferenceFactory;
@@ -24,14 +23,12 @@ public class WebSocketBroadcastService : BackgroundService
 
     public WebSocketBroadcastService(WebSocketConnectionManager connections,
                                        IServiceScopeFactory scopeFactory,
-                                       MinimapFactory minimapFactory,
                                        StopwatchFactory stopwatchFactory,
                                        HaloTelemetryDashboardFactory haloTelemetryDashboardFactory,
                                        SpeedDifferenceFactory speedDifferenceFactory)
     {
         _connections = connections;
         _scopeFactory = scopeFactory;
-        _minimapFactory = minimapFactory;
         _stopwatchFactory = stopwatchFactory;
         _haloTelemetryDashboardFactory = haloTelemetryDashboardFactory;
         _speedDifferenceFactory = speedDifferenceFactory;
@@ -54,7 +51,6 @@ public class WebSocketBroadcastService : BackgroundService
                         ? registeredWidget.GetViewModel()
                         : widget switch
                         {
-                            "minimap" => _minimapFactory.Generate(),
                             "stopwatch-spectated" => _stopwatchFactory.GenerateSpectated(),
                             "stopwatch-list" => _stopwatchFactory.Generate(),
                             "halo-telemetry" => _haloTelemetryDashboardFactory.Generate(),
