@@ -39,39 +39,39 @@ namespace F1GameDataParser.Widgets.SessionEvents
             }
         }
 
-        public async void HandleSessionEvents(Event sessionEvent)
+        public void HandleSessionEvents(Event sessionEvent)
         {
             var id = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             switch (sessionEvent.EventDetails.Details)
             {
                 case FastestLap fastestLap:
-                    await HandleFastestLap(fastestLap, id);
+                    HandleFastestLap(fastestLap, id);
                     break;
                 case Retirement retirement:
-                    await HandleRetirement(retirement, id);
+                    HandleRetirement(retirement, id);
                     break;
                 case DrsDisabled drsDisabled:
-                    await HandleDrsDisabled(drsDisabled, id);
+                    HandleDrsDisabled(drsDisabled, id);
                     break;
                 case DriveThroughPenaltyServed driveThroughPenaltyServed:
-                    await HandleDriveThroughPenaltyServed(driveThroughPenaltyServed, id);
+                    HandleDriveThroughPenaltyServed(driveThroughPenaltyServed, id);
                     break;
                 case StopGoPenaltyServed stopGoPenaltyServed:
-                    await HandleStopGoPenaltyServed(stopGoPenaltyServed, id);
+                    HandleStopGoPenaltyServed(stopGoPenaltyServed, id);
                     break;
                 case Penalty penalty:
-                    await HandlePenaltyIssued(penalty, id);
+                    HandlePenaltyIssued(penalty, id);
                     break;
                 case SafetyCar safetyCar:
-                    await HandleSafetyCar(safetyCar, id);
+                    HandleSafetyCar(safetyCar, id);
                     break;
                 default:
-                    await HandleSimpleEvents(sessionEvent, id);
+                    HandleSimpleEvents(sessionEvent, id);
                     break;
             }
         }
 
-        private async Task HandleFastestLap(FastestLap fastestLap, long id)
+        private void HandleFastestLap(FastestLap fastestLap, long id)
         {
             var driver = driverOverrideService.GetDriverBasicDetails(fastestLap.VehicleIdx);
 
@@ -86,10 +86,10 @@ namespace F1GameDataParser.Widgets.SessionEvents
                 Description = $"{driver.Name} - {TimeUtility.SecondsToTime(fastestLap.LapTime)}"
             };
 
-            await webSocketBroadcastService.BroadcastAsync(WidgetKey, eventModel);
+            webSocketBroadcastService.BroadcastEvent(WidgetKey, eventModel);
         }
 
-        private async Task HandleRetirement(Retirement retirement, long id)
+        private void HandleRetirement(Retirement retirement, long id)
         {
             var driver = driverOverrideService.GetDriverBasicDetails(retirement.VehicleIdx);
 
@@ -106,10 +106,10 @@ namespace F1GameDataParser.Widgets.SessionEvents
                 Description = description
             };
 
-            await webSocketBroadcastService.BroadcastAsync(WidgetKey, eventModel);
+            webSocketBroadcastService.BroadcastEvent(WidgetKey, eventModel);
         }
 
-        private async Task HandleDrsDisabled(DrsDisabled drsDisabled, long id)
+        private void HandleDrsDisabled(DrsDisabled drsDisabled, long id)
         {
             var eventModel = new SessionEventViewModel
             {
@@ -118,10 +118,10 @@ namespace F1GameDataParser.Widgets.SessionEvents
                 Description = drsDisabled.DRSDisabledReason.ToString()
             };
 
-            await webSocketBroadcastService.BroadcastAsync(WidgetKey, eventModel);
+            webSocketBroadcastService.BroadcastEvent(WidgetKey, eventModel);
         }
 
-        private async Task HandleDriveThroughPenaltyServed(DriveThroughPenaltyServed driveThroughPenaltyServed, long id)
+        private void HandleDriveThroughPenaltyServed(DriveThroughPenaltyServed driveThroughPenaltyServed, long id)
         {
             var driver = driverOverrideService.GetDriverBasicDetails(driveThroughPenaltyServed.VehicleIdx);
 
@@ -135,10 +135,10 @@ namespace F1GameDataParser.Widgets.SessionEvents
                 Title = $"{driver.Name} has served a Drive-Through penalty."
             };
 
-            await webSocketBroadcastService.BroadcastAsync(WidgetKey, eventModel);
+            webSocketBroadcastService.BroadcastEvent(WidgetKey, eventModel);
         }
 
-        private async Task HandleStopGoPenaltyServed(StopGoPenaltyServed stopGoPenaltyServed, long id)
+        private void HandleStopGoPenaltyServed(StopGoPenaltyServed stopGoPenaltyServed, long id)
         {
             var driver = driverOverrideService.GetDriverBasicDetails(stopGoPenaltyServed.VehicleIdx);
 
@@ -152,10 +152,10 @@ namespace F1GameDataParser.Widgets.SessionEvents
                 Title = $"{driver.Name} has served a Stop-Go penalty."
             };
 
-            await webSocketBroadcastService.BroadcastAsync(WidgetKey, eventModel);
+            webSocketBroadcastService.BroadcastEvent(WidgetKey, eventModel);
         }
 
-        private async Task HandlePenaltyIssued(Penalty penalty, long id)
+        private void HandlePenaltyIssued(Penalty penalty, long id)
         {
             var driver = driverOverrideService.GetDriverBasicDetails(penalty.VehicleIdx);
 
@@ -209,10 +209,10 @@ namespace F1GameDataParser.Widgets.SessionEvents
                 Description = penalty.InfringementType.GetLabel()
             };
 
-            await webSocketBroadcastService.BroadcastAsync(WidgetKey, eventModel);
+            webSocketBroadcastService.BroadcastEvent(WidgetKey, eventModel);
         }
 
-        private async Task HandleSafetyCar(SafetyCar safetyCar, long id)
+        private void HandleSafetyCar(SafetyCar safetyCar, long id)
         {
             string eventType;
             if (safetyCar.EventType == SafetyCarEventType.Deployed)
@@ -228,10 +228,10 @@ namespace F1GameDataParser.Widgets.SessionEvents
                 Title = $"{safetyCar.SafetyCarType.GetLabel()} {eventType}"
             };
 
-            await webSocketBroadcastService.BroadcastAsync(WidgetKey, eventModel);
+            webSocketBroadcastService.BroadcastEvent(WidgetKey, eventModel);
         }
 
-        private async Task HandleSimpleEvents(Event sessionEvent, long id)
+        private void HandleSimpleEvents(Event sessionEvent, long id)
         {
             var eventMessage = sessionEvent.EventStringCode switch
             {
@@ -249,7 +249,7 @@ namespace F1GameDataParser.Widgets.SessionEvents
                 Title = eventMessage
             };
 
-            await webSocketBroadcastService.BroadcastAsync(WidgetKey, eventModel);
+            webSocketBroadcastService.BroadcastEvent(WidgetKey, eventModel);
         }
     }
 }

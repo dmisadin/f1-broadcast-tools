@@ -1,41 +1,31 @@
 ﻿using System.Collections.Concurrent;
-using System.Net.WebSockets;
 
 public class WebSocketConnectionManager
 {
-    private readonly ConcurrentDictionary<string, ConcurrentBag<WebSocket>> widgetSockets = new();
+    private readonly ConcurrentDictionary<string, ConcurrentDictionary<WebSocketConnection, byte>> widgetConnections = new();
 
-    public void AddSocket(string widget, WebSocket socket)
+    public void AddConnection(string widget, WebSocketConnection connection)
     {
-        var sockets = widgetSockets.GetOrAdd(widget, _ => new ConcurrentBag<WebSocket>());
-        sockets.Add(socket);
+        widgetConnections.GetOrAdd(widget, _ => new()).TryAdd(connection, 0);
     }
 
-    public void RemoveSocket(string widget, WebSocket socket)
+    public void RemoveConnection(string widget, WebSocketConnection connection)
     {
-        if (widgetSockets.TryGetValue(widget, out var sockets))
-        {
-            var remaining = sockets.Where(s => s != socket).ToList();
-            widgetSockets[widget] = new ConcurrentBag<WebSocket>(remaining);
-        }
+        if (widgetConnections.TryGetValue(widget, out var connections))
+            connections.TryRemove(connection, out _);
     }
 
-    public IEnumerable<WebSocket> GetSockets(string widget)
+    public IReadOnlyList<WebSocketConnection> GetConnections(string widget)
     {
-        return widgetSockets.TryGetValue(widget, out var sockets)
-            ? sockets
-            : Enumerable.Empty<WebSocket>();
-    }
-
-    public bool HasConnections(string widget)
-    {
-        return widgetSockets.TryGetValue(widget, out var sockets) && sockets.Any();
+        return widgetConnections.TryGetValue(widget, out var connections)
+            ? connections.Keys.ToList()
+            : [];
     }
 
     public IEnumerable<string> ActiveWidgets()
     {
-        return widgetSockets
-            .Where(kv => kv.Value.Any(s => s.State == WebSocketState.Open))
+        return widgetConnections
+            .Where(kv => kv.Value.Keys.Any(connection => connection.IsOpen))
             .Select(kv => kv.Key);
     }
 }
