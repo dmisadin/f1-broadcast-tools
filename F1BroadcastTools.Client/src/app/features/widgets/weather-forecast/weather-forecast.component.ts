@@ -1,7 +1,7 @@
 import { Component, computed, OnInit, signal } from '@angular/core';
 import { WidgetBaseComponent } from '../widget-base.component';
-import { WeatherForecast, WeatherForecastSample } from '../../../shared/models/weather-forecast.model';
-import { RestService } from '../../../core/services/rest.service';
+import { WeatherForecast, WeatherForecastKey, WeatherForecastSample } from './weather-forecast.model';
+import { WidgetApiService } from '../widget-api.service';
 import { SessionShortLabels, WeatherLabels } from '../../../shared/constants/widgets';
 import { CommonModule } from '@angular/common';
 import { SessionType } from '../../../shared/models/Enumerations';
@@ -17,10 +17,10 @@ export class WeatherForecastComponent extends WidgetBaseComponent<WeatherForecas
     WeatherLabels = WeatherLabels;
     SessionShortLabels = SessionShortLabels;
 
-    constructor(private restService: RestService) { super(); }
+    constructor(private widgetApi: WidgetApiService) { super(); }
 
     ngOnInit(): void {
-        this.restService.get<WeatherForecast | null>("/static-widget/weather-forecast")
+        this.widgetApi.getData<WeatherForecast | null>(WeatherForecastKey)
             .subscribe(data => data && this.setState(data));
     }
 

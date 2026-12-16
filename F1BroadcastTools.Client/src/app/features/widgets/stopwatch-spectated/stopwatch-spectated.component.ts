@@ -1,7 +1,8 @@
 import { Component, OnDestroy, OnInit, signal } from '@angular/core';
-import { StopwatchCar, StopwatchSpectated } from '../../../shared/models/stopwatch.model';
+import { StopwatchCar, StopwatchSpectated, StopwatchSpectatedKey } from '../../../shared/models/stopwatch.model';
 import { WebSocketService } from '../../../core/services/websocket.service';
 import { StopwatchBaseComponent } from '../stopwatch-base.component';
+import { WidgetApiService } from '../widget-api.service';
 import { StopwatchComponent } from "../stopwatch-list/stopwatch/stopwatch.component";
 import { CommonModule } from '@angular/common';
 
@@ -14,10 +15,11 @@ import { CommonModule } from '@angular/common';
 export class StopwatchSpectatedComponent extends StopwatchBaseComponent<StopwatchSpectated> implements OnInit, OnDestroy {
     car = signal<StopwatchCar | null>(null);
 
-    constructor(private webSocketService: WebSocketService<StopwatchSpectated>) { super(); }
+    constructor(private webSocketService: WebSocketService<StopwatchSpectated>,
+                private widgetApi: WidgetApiService) { super(); }
 
     ngOnInit(): void {
-        this.webSocketService.connect('ws://localhost:5000/ws/stopwatch-spectated');
+        this.webSocketService.connect(this.widgetApi.getSocketUrl(StopwatchSpectatedKey));
 
         this.webSocketService.onMessage().subscribe(data => this.setState(data));
     }

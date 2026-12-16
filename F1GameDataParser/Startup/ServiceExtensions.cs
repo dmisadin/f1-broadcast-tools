@@ -1,4 +1,5 @@
 ﻿using F1GameDataParser.Services;
+using F1GameDataParser.Widgets.SessionEvents;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace F1GameDataParser.Startup

@@ -4,8 +4,9 @@ import { SessionDetailsComponent } from "./session-details/session-details.compo
 import { DriverTimingDetailsComponent } from "./driver-timing-details/driver-timing-details.component";
 import { WebSocketService } from "../../../core/services/websocket.service";
 import { SafetyCarStatus, ResultStatus, AdditionalInfo, GameYear } from "../../../shared/models/Enumerations";
-import { DriverTimingDetails, TimingTower } from "../../../shared/models/TimingTower";
+import { DriverTimingDetails, TimingTower, TimingTowerKey } from "./timing-tower.model";
 import { WidgetBaseComponent } from "../widget-base.component";
+import { WidgetApiService } from "../widget-api.service";
 
 @Component({
     selector: 'timing-tower',
@@ -46,7 +47,8 @@ export class TimingTowerComponent extends WidgetBaseComponent<TimingTower> imple
         return AdditionalInfo.None;
     });
 
-    constructor(private webSocketService: WebSocketService<TimingTower>) { super(); }
+    constructor(private webSocketService: WebSocketService<TimingTower>,
+                private widgetApi: WidgetApiService) { super(); }
 
     ngOnInit(): void {
         const placeholder = this.placeholderData();
@@ -55,7 +57,7 @@ export class TimingTowerComponent extends WidgetBaseComponent<TimingTower> imple
             return;
         }
 
-        this.webSocketService.connect('ws://localhost:5000/ws/timing-tower');
+        this.webSocketService.connect(this.widgetApi.getSocketUrl(TimingTowerKey));
 
         this.webSocketService.onMessage().subscribe((data: TimingTower) => {
             //console.log("onMessage", data);

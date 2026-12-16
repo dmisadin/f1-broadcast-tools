@@ -1,6 +1,7 @@
 import { Component, computed, OnInit, signal } from '@angular/core';
 import { WidgetBaseComponent } from '../widget-base.component';
-import { SpeedDifference } from '../../../shared/models/speed-difference.model';
+import { WidgetApiService } from '../widget-api.service';
+import { SpeedDifference, SpeedDifferenceKey } from './speed-difference.model';
 import { WebSocketService } from '../../../core/services/websocket.service';
 import { DriverStateService } from '../../../shared/services/states/driver-state.service';
 import { DriverBasicDetails } from '../../../shared/models/driver.model';
@@ -53,10 +54,11 @@ export class SpeedDifferenceComponent extends WidgetBaseComponent<SpeedDifferenc
     );
 
     constructor(private webSocketService: WebSocketService<SpeedDifference>,
-        private driverStateService: DriverStateService) { super(); }
+        private driverStateService: DriverStateService,
+        private widgetApi: WidgetApiService) { super(); }
 
     ngOnInit(): void {
-        this.webSocketService.connect('ws://localhost:5000/ws/speed-difference');
+        this.webSocketService.connect(this.widgetApi.getSocketUrl(SpeedDifferenceKey));
 
         this.webSocketService.onMessage().subscribe((data: SpeedDifference) => {
             this.setState(data);

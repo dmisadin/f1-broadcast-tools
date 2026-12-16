@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { WidgetBaseComponent } from '../widget-base.component';
-import { SessionEvent } from '../../../shared/models/session-event.model';
+import { WidgetApiService } from '../widget-api.service';
+import { SessionEvent, SessionEventsKey } from './session-events.model';
 import { WebSocketService } from '../../../core/services/websocket.service';
 
 @Component({
@@ -13,12 +14,13 @@ import { WebSocketService } from '../../../core/services/websocket.service';
 export class SessionEventsComponent extends WidgetBaseComponent<SessionEvent> implements OnInit, OnDestroy {
 	events = signal<SessionEvent[]>([]);
 
-	constructor(private webSocketService: WebSocketService<SessionEvent>) {
+	constructor(private webSocketService: WebSocketService<SessionEvent>,
+		private widgetApi: WidgetApiService) {
 		super();
 	}
 
 	ngOnInit(): void {
-		this.webSocketService.connect('ws://localhost:5000/ws/session-events');
+		this.webSocketService.connect(this.widgetApi.getSocketUrl(SessionEventsKey));
 
 		this.webSocketService.onMessage().subscribe((data: SessionEvent) => {
 			this.setState(data);

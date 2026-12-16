@@ -2,8 +2,9 @@ import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal } from "@
 import { CommonModule } from "@angular/common";
 import { StopwatchComponent } from "./stopwatch/stopwatch.component";
 import { WebSocketService } from "../../../core/services/websocket.service";
-import { StopwatchList, StopwatchCar } from "../../../shared/models/stopwatch.model";
+import { StopwatchList, StopwatchCar, StopwatchListKey } from "../../../shared/models/stopwatch.model";
 import { StopwatchBaseComponent } from "../stopwatch-base.component";
+import { WidgetApiService } from "../widget-api.service";
 
 @Component({
     selector: 'stopwatch-list',
@@ -16,7 +17,8 @@ import { StopwatchBaseComponent } from "../stopwatch-base.component";
 export class StopwatchListComponent extends StopwatchBaseComponent<StopwatchList> implements OnInit, OnDestroy {
     cars = signal<StopwatchCar[]>([]);
 
-    constructor(private webSocketService: WebSocketService<StopwatchList>) { super(); }
+    constructor(private webSocketService: WebSocketService<StopwatchList>,
+                private widgetApi: WidgetApiService) { super(); }
 
     ngOnInit(): void {
         const placeholder = this.placeholderData();
@@ -25,7 +27,7 @@ export class StopwatchListComponent extends StopwatchBaseComponent<StopwatchList
             return;
         }
 
-        this.webSocketService.connect('ws://localhost:5000/ws/stopwatch-list');
+        this.webSocketService.connect(this.widgetApi.getSocketUrl(StopwatchListKey));
 
         this.webSocketService.onMessage().subscribe((data: StopwatchList) => {
             this.setState(data);
