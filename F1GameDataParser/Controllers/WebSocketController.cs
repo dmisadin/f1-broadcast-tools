@@ -37,9 +37,6 @@ public class WebSocketController : ControllerBase
     [HttpGet("halo-telemetry")]
     public async Task ConnectHaloTelemetry() => await HandleConnection("halo-telemetry");
 
-    [HttpGet("speed-difference")]
-    public async Task ConnectSpeedDifference() => await HandleConnection("speed-difference");
-
     [HttpGet(SessionEventService.SocketKey)]
     public async Task ConnectSessionEvents() => await HandleConnection(SessionEventService.SocketKey);
 
