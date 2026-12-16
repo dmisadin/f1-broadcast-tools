@@ -1,5 +1,5 @@
-@let teamPrimaryColor = this.teamDetails()?.primaryColor;
-@let teamSecondaryColor = this.teamDetails()?.secondaryColor;
+@let teamPrimaryColor = $safeNavigationMigration(this.teamDetails()?.primaryColor);
+@let teamSecondaryColor = $safeNavigationMigration(this.teamDetails()?.secondaryColor);
 @let isSpectated = this.isSpectated();
 @let showAdditionalInfo = this.showAdditionalInfo();
 @let positionsGained = this.positionsGained();

@@ -1,6 +1,7 @@
-import { signal, inject, Component, Injectable, input } from "@angular/core";
+import { signal, inject, Component, Injectable, input, ChangeDetectionStrategy } from "@angular/core";
 
-@Component({ template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager,
+ template: '' })
 export abstract class WidgetBaseComponent<TViewModel> {
     placeholderData = input<TViewModel>();
 

@@ -1,8 +1,9 @@
-import { signal, inject, Component } from "@angular/core";
+import { signal, inject, Component, ChangeDetectionStrategy } from "@angular/core";
 import { NavigationService } from "../../../core/services/navigation.service";
 
 @Component({
     template: '',
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [NavigationService]
 })
 export abstract class BaseListComponent {

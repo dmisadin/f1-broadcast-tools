@@ -3,13 +3,13 @@ import { WebSocketService } from "../../../core/services/websocket.service";
 import { Minimap, MinimapCar, MinimapKey } from "./minimap.model";
 import { WidgetBaseComponent } from "../widget-base.component";
 import { WidgetApiService } from "../widget-api.service";
-import { CommonModule } from "@angular/common";
+
 
 @Component({
     selector: 'minimap',
     templateUrl: 'minimap.component.html',
     styleUrl: 'minimap.component.css',
-    imports: [CommonModule],
+    imports: [],
     providers: [WebSocketService],
     changeDetection: ChangeDetectionStrategy.OnPush
 })

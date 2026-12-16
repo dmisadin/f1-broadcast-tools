@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, OnDestroy, OnInit, signal } from "@angular/core";
-import { CommonModule } from "@angular/common";
+
 import { SessionDetailsComponent } from "./session-details/session-details.component";
 import { DriverTimingDetailsComponent } from "./driver-timing-details/driver-timing-details.component";
 import { WebSocketService } from "../../../core/services/websocket.service";
@@ -12,7 +12,7 @@ import { WidgetApiService } from "../widget-api.service";
     selector: 'timing-tower',
     templateUrl: 'timing-tower.component.html',
     styleUrl: 'timing-tower.component.css',
-    imports: [CommonModule, SessionDetailsComponent, DriverTimingDetailsComponent],
+    imports: [SessionDetailsComponent, DriverTimingDetailsComponent],
     providers: [WebSocketService],
     changeDetection: ChangeDetectionStrategy.OnPush
 })

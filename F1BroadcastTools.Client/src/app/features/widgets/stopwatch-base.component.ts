@@ -1,9 +1,10 @@
-import { Component, signal } from "@angular/core";
+import { Component, signal, ChangeDetectionStrategy } from "@angular/core";
 import { FastestQualifyingLap, SectorTimeStatus } from "../../shared/models/stopwatch.model";
 import { WidgetBaseComponent } from "./widget-base.component";
 import { GameYear } from "../../shared/models/Enumerations";
 
-@Component({ template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager,
+ template: '' })
 export abstract class StopwatchBaseComponent<TViewModel> extends WidgetBaseComponent<TViewModel> {
     gameYear = signal<GameYear>(GameYear.F123);
     fastestLap = signal<FastestQualifyingLap | null>(null);

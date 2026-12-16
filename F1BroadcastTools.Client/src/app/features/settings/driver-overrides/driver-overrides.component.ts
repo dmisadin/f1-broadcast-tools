@@ -1,4 +1,4 @@
-import { Component, OnInit } from "@angular/core";
+import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
 import { RestService } from "../../../core/services/rest.service";
 import { DriverOverrideDto } from "../../../shared/models/dtos";
 import { DriverOverrideEndpoints } from "../../../shared/constants/apiUrls";
@@ -9,6 +9,7 @@ import { TeamLogoComponent } from "../../../shared/components/game/team-logo/tea
     selector: 'driver-overrides',
     templateUrl: 'driver-overrides.component.html',
     styleUrl: 'driver-overrides.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [PlayerSearchComponent, TeamLogoComponent]
 })
 export class DriverOverridesComponent implements OnInit {

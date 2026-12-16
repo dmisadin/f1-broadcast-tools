@@ -1,15 +1,16 @@
-import { Component, computed, OnInit, signal } from '@angular/core';
+import { Component, computed, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { WidgetBaseComponent } from '../widget-base.component';
 import { WeatherForecast, WeatherForecastKey, WeatherForecastSample } from './weather-forecast.model';
 import { WidgetApiService } from '../widget-api.service';
 import { SessionShortLabels, WeatherLabels } from '../../../shared/constants/widgets';
-import { CommonModule } from '@angular/common';
+
 import { SessionType } from '../../../shared/models/Enumerations';
 
 @Component({
     selector: 'weather-forecast',
-    imports: [CommonModule],
+    imports: [],
     templateUrl: './weather-forecast.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './weather-forecast.component.css'
 })
 export class WeatherForecastComponent extends WidgetBaseComponent<WeatherForecast> implements OnInit {

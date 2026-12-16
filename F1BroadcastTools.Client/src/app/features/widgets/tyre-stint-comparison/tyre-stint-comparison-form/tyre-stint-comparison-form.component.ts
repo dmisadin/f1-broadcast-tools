@@ -1,9 +1,9 @@
-import { Component, computed, OnInit, signal } from '@angular/core';
+import { Component, computed, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { GameYear } from '../../../../shared/models/Enumerations';
 import { DriverStateService } from '../../../../shared/services/states/driver-state.service';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { CommonModule } from '@angular/common';
+
 import { LookupDto } from '../../../../shared/models/common';
 import { RouterLink, RouterModule } from "@angular/router";
 import { WidgetApiService } from '../../widget-api.service';
@@ -11,8 +11,9 @@ import { TyreStintComparisonKey } from '../tyre-stint-comparison.model';
 
 @Component({
 	selector: 'tyre-stint-comparison-form',
-	imports: [CommonModule, ReactiveFormsModule, NgSelectComponent, RouterLink, RouterModule],
+	imports: [ReactiveFormsModule, NgSelectComponent, RouterLink, RouterModule],
 	templateUrl: './tyre-stint-comparison-form.component.html',
+	changeDetection: ChangeDetectionStrategy.Eager,
 	styleUrl: './tyre-stint-comparison-form.component.css'
 })
 export class TyreStintComparisonFormComponent implements OnInit {

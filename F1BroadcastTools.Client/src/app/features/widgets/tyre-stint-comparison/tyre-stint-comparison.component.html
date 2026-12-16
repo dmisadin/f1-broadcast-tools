@@ -10,13 +10,13 @@
         @for (car of state.cars; track car.driver.vehicleIdx; let carIndex = $index)
         {
             <div class="driver" [style.grid-column]="1"> 
-                <team-logo [team]="car.driver.teamDetails?.id" [game]="car.driver.teamDetails?.gameYear"></team-logo>
+                <team-logo [team]="$safeNavigationMigration(car.driver.teamDetails?.id)" [game]="$safeNavigationMigration(car.driver.teamDetails?.gameYear)"></team-logo>
                 {{ car.driver.name }} 
             </div>
 
             @for (stint of car.tyreStints; track $index) 
             {
-            @let teamColor = car.driver.teamDetails?.primaryColor;
+            @let teamColor = $safeNavigationMigration(car.driver.teamDetails?.primaryColor);
             <div class="stint" 
                 [style.background]="'linear-gradient(to bottom, '+ teamColor +'55 0%, ' + teamColor +'00 4em)'"
                 [style.grid-column]="(stint.startLap + 1) + '/' + 'span ' + stint.duration"

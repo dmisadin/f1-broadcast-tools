@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { GameYear } from '../../../shared/models/Enumerations';
 import { WidgetBaseComponent } from '../widget-base.component';
 import { WidgetApiService } from '../widget-api.service';
@@ -9,6 +9,7 @@ import { TeamLogoComponent } from "../../../shared/components/game/team-logo/tea
 	selector: 'tyre-stint-comparison',
 	imports: [TeamLogoComponent],
 	templateUrl: './tyre-stint-comparison.component.html',
+	changeDetection: ChangeDetectionStrategy.Eager,
 	styleUrl: './tyre-stint-comparison.component.css'
 })
 export class TyreStintComparisonComponent extends WidgetBaseComponent<TyreStintComparison> {

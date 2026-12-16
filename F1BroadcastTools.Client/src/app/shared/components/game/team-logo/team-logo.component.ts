@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { GameYear, Team } from '../../../models/Enumerations';
 import { F123TeamLogoComponent } from "../f1-23/f1-23-team-logo/f1-23-team-logo.component";
 import { F125TeamLogoComponent } from '../f1-25/f1-25-team-logo/f1-25-team-logo.component';
@@ -8,6 +8,7 @@ import { F125TeamLogoComponent } from '../f1-25/f1-25-team-logo/f1-25-team-logo.
     standalone: true,
     imports: [F123TeamLogoComponent, F125TeamLogoComponent],
     templateUrl: './team-logo.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './team-logo.component.css'
 })
 export class TeamLogoComponent {

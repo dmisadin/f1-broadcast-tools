@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { Team } from '../../../../models/Enumerations';
 import { MercedesLogoComponent } from "../../shared/mercedes-logo/mercedes-logo.component";
 import { FerrariLogoComponent } from "../../shared/ferrari-logo/ferrari-logo.component";
@@ -16,6 +16,7 @@ import { SauberLogoComponent } from './sauber-logo/sauber-logo.component';
     imports: [MercedesLogoComponent, FerrariLogoComponent, RedBullRacingLogoComponent, WilliamsLogoComponent, AstonMartinLogoComponent,
             AlpineLogoComponent, RacingBullsLogoComponent, HaasLogoComponent, MclarenLogoComponent, SauberLogoComponent],
     templateUrl: './f1-25-team-logo.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './f1-25-team-logo.component.css'
 })
 export class F125TeamLogoComponent {

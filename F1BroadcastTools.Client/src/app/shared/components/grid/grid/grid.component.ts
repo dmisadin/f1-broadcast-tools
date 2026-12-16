@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, output } from '@angular/core';
+import { Component, Input, OnInit, output, ChangeDetectionStrategy } from '@angular/core';
 import { RestService } from '../../../../core/services/rest.service';
 import { ChangeForServer, GridColumn } from '../../../../thirdparty/ng-datatable/modals';
 import { GridRequest, GridResponse, GridStructure } from '../../../models/grid';
@@ -9,6 +9,7 @@ import { DataTableModule } from '../../../../thirdparty/ng-datatable/ng-datatabl
     selector: 'grid',
     templateUrl: './grid.component.html',
     styleUrl: './grid.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [DataTableModule]
 })
 export class GridComponent<TDto> implements OnInit {

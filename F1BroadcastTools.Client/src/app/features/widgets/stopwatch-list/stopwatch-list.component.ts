@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, OnInit, signal } from "@angular/core";
-import { CommonModule } from "@angular/common";
+
 import { StopwatchComponent } from "./stopwatch/stopwatch.component";
 import { WebSocketService } from "../../../core/services/websocket.service";
 import { StopwatchList, StopwatchCar, StopwatchListKey } from "../../../shared/models/stopwatch.model";
@@ -10,7 +10,7 @@ import { WidgetApiService } from "../widget-api.service";
     selector: 'stopwatch-list',
     templateUrl: 'stopwatch-list.component.html',
     styleUrl: 'stopwatch-list.component.css',
-    imports: [CommonModule, StopwatchComponent],
+    imports: [StopwatchComponent],
     providers: [WebSocketService],
     changeDetection: ChangeDetectionStrategy.OnPush
 })

@@ -1,12 +1,13 @@
-import { CommonModule } from "@angular/common";
-import { Component } from "@angular/core";
+
+import { Component, ChangeDetectionStrategy } from "@angular/core";
 import { RouterLink } from "@angular/router";
 
 @Component({
     selector: "sidebar",
     templateUrl: "./sidebar.component.html",
     styleUrl: "./sidebar.component.css",
-    imports: [CommonModule, RouterLink]
+    changeDetection: ChangeDetectionStrategy.Eager,
+    imports: [RouterLink]
 })
 export class SidebarComponent {
     isCollapsed = false;
