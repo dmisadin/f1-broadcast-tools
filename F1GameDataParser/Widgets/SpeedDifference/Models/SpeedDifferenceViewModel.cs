@@ -1,6 +1,6 @@
-﻿namespace F1GameDataParser.ViewModels.SpeedDifference
+﻿namespace F1GameDataParser.Widgets.SpeedDifference.Models
 {
-    public class SpeedDifference
+    public class SpeedDifferenceViewModel
     {
         public int SpectatedVehicleIdx { get; set; }
         public ushort SpectatedSpeed { get; set; }

@@ -1,22 +1,26 @@
-﻿using F1GameDataParser.State;
-using F1GameDataParser.ViewModels.SpeedDifference;
+using F1GameDataParser.State;
+using F1GameDataParser.Widgets.SpeedDifference.Models;
 
-namespace F1GameDataParser.Mapping.ViewModelFactories;
+namespace F1GameDataParser.Widgets.SpeedDifference;
 
-public class SpeedDifferenceFactory : ViewModelFactoryBase<SpeedDifference>
+public class SpeedDifferenceWidget : IWidget<SpeedDifferenceViewModel>
 {
+    public const string WidgetKey = "speed-difference";
+
     private readonly LapState lapState;
     private readonly CarTelemetryState carTelemetryState;
     private readonly SessionState sessionState;
 
-    public SpeedDifferenceFactory(LapState lapState, CarTelemetryState carTelemetryState, SessionState sessionState)
+    public SpeedDifferenceWidget(LapState lapState, CarTelemetryState carTelemetryState, SessionState sessionState)
     {
         this.lapState = lapState;
         this.carTelemetryState = carTelemetryState;
         this.sessionState = sessionState;
     }
 
-    public override SpeedDifference? Generate()
+    public string Key => WidgetKey;
+
+    public SpeedDifferenceViewModel? GetViewModel()
     {
         if (lapState?.State == null || carTelemetryState?.State == null || sessionState?.State == null) return null;
 
@@ -32,7 +36,7 @@ public class SpeedDifferenceFactory : ViewModelFactoryBase<SpeedDifference>
 
         if (spectatedPosition == null || spectatedSpeed == null || followingSpeed == null) return null;
 
-        return new SpeedDifference 
+        return new SpeedDifferenceViewModel 
         {
             SpectatedVehicleIdx = spectatedVehicleIdx,
             SpectatedSpeed = spectatedSpeed.Value,
