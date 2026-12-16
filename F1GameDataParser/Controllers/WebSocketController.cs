@@ -1,4 +1,5 @@
-﻿using F1GameDataParser.Database.Entities.Widgets;
+﻿using F1GameDataParser.Services;
+using F1GameDataParser.Widgets;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.WebSockets;
 
@@ -15,28 +16,37 @@ public class WebSocketController : ControllerBase
         this.webSocketConnectionManager = webSocketConnectionManager;
     }
 
-    [HttpGet("timing-tower")]
-    public async Task ConnectTimingTower() => await HandleConnection(WidgetType.TimingTower);
+    [HttpGet("{key}")]
+    public async Task Connect(string key, [FromServices] IEnumerable<IWidget<object>> widgets)
+    {
+        if (!widgets.Any(w => w.Key == key))
+        {
+            HttpContext.Response.StatusCode = 404;
+            return;
+        }
+
+        await HandleConnection(key);
+    }
 
     [HttpGet("minimap")]
-    public async Task ConnectMinimap() => await HandleConnection(WidgetType.Minimap);
+    public async Task ConnectMinimap() => await HandleConnection("minimap");
 
     [HttpGet("stopwatch-spectated")]
-    public async Task ConnectStopwatchSpectated() => await HandleConnection(WidgetType.StopwatchSpectated);
+    public async Task ConnectStopwatchSpectated() => await HandleConnection("stopwatch-spectated");
 
     [HttpGet("stopwatch-list")]
-    public async Task ConnectStopwatchList() => await HandleConnection(WidgetType.StopwatchList);
+    public async Task ConnectStopwatchList() => await HandleConnection("stopwatch-list");
 
     [HttpGet("halo-telemetry")]
-    public async Task ConnectHaloTelemetry() => await HandleConnection(WidgetType.HaloTelemetry);
+    public async Task ConnectHaloTelemetry() => await HandleConnection("halo-telemetry");
 
     [HttpGet("speed-difference")]
-    public async Task ConnectSpeedDifference() => await HandleConnection(WidgetType.SpeedDifference);
+    public async Task ConnectSpeedDifference() => await HandleConnection("speed-difference");
 
-    [HttpGet("session-events")]
-    public async Task ConnectSessionEvents() => await HandleConnection(WidgetType.SessionEvents);
+    [HttpGet(SessionEventService.SocketKey)]
+    public async Task ConnectSessionEvents() => await HandleConnection(SessionEventService.SocketKey);
 
-    private async Task HandleConnection(WidgetType widgetType)
+    private async Task HandleConnection(string widgetType)
     {
         if (!HttpContext.WebSockets.IsWebSocketRequest)
         {

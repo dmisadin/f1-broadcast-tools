@@ -1,6 +1,7 @@
 ﻿using F1GameDataParser.Enums;
+using F1GameDataParser.ViewModels;
 
-namespace F1GameDataParser.ViewModels.TimingTower
+namespace F1GameDataParser.Widgets.TimingTower.Models
 {
     public class DriverTimingDetails : DriverDetails
     {

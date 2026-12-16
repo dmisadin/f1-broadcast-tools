@@ -1,5 +1,6 @@
-﻿using F1GameDataParser.Database.Entities.Widgets;
-using F1GameDataParser.Mapping.ViewModelFactories;
+﻿using F1GameDataParser.Mapping.ViewModelFactories;
+using F1GameDataParser.Widgets;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using System.Net.WebSockets;
 using System.Text;
@@ -8,7 +9,7 @@ using System.Text.Json;
 public class WebSocketBroadcastService : BackgroundService
 {
     private readonly WebSocketConnectionManager _connections;
-    private readonly TimingTowerFactory _timingTowerFactory;
+    private readonly IServiceScopeFactory _scopeFactory;
     private readonly MinimapFactory _minimapFactory;
     private readonly StopwatchFactory _stopwatchFactory;
     private readonly HaloTelemetryDashboardFactory _haloTelemetryDashboardFactory;
@@ -22,14 +23,14 @@ public class WebSocketBroadcastService : BackgroundService
     private readonly SemaphoreSlim broadcastLock = new(1, 1);
 
     public WebSocketBroadcastService(WebSocketConnectionManager connections,
-                                       TimingTowerFactory timingTowerFactory,
+                                       IServiceScopeFactory scopeFactory,
                                        MinimapFactory minimapFactory,
                                        StopwatchFactory stopwatchFactory,
                                        HaloTelemetryDashboardFactory haloTelemetryDashboardFactory,
                                        SpeedDifferenceFactory speedDifferenceFactory)
     {
         _connections = connections;
-        _timingTowerFactory = timingTowerFactory;
+        _scopeFactory = scopeFactory;
         _minimapFactory = minimapFactory;
         _stopwatchFactory = stopwatchFactory;
         _haloTelemetryDashboardFactory = haloTelemetryDashboardFactory;
@@ -40,30 +41,37 @@ public class WebSocketBroadcastService : BackgroundService
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            var activeWidgets = _connections.ActiveWidgets();
+            var activeWidgets = _connections.ActiveWidgets().ToList();
 
-            foreach (var widget in activeWidgets)
+            if (activeWidgets.Count > 0)
             {
-                object? data = widget switch
-                {
-                    WidgetType.TimingTower => _timingTowerFactory.Generate(),
-                    WidgetType.Minimap => _minimapFactory.Generate(),
-                    WidgetType.StopwatchSpectated => _stopwatchFactory.GenerateSpectated(),
-                    WidgetType.StopwatchList => _stopwatchFactory.Generate(),
-                    WidgetType.HaloTelemetry => _haloTelemetryDashboardFactory.Generate(),
-                    WidgetType.SpeedDifference => _speedDifferenceFactory.Generate(),
-                    _ => null
-                };
+                using var scope = _scopeFactory.CreateScope();
+                var widgets = scope.ServiceProvider.GetServices<IWidget<object>>().ToDictionary(w => w.Key);
 
-                if (data is not null)
-                    await BroadcastAsync(widget, data, stoppingToken);
+                foreach (var widget in activeWidgets)
+                {
+                    object? data = widgets.TryGetValue(widget, out var registeredWidget)
+                        ? registeredWidget.GetViewModel()
+                        : widget switch
+                        {
+                            "minimap" => _minimapFactory.Generate(),
+                            "stopwatch-spectated" => _stopwatchFactory.GenerateSpectated(),
+                            "stopwatch-list" => _stopwatchFactory.Generate(),
+                            "halo-telemetry" => _haloTelemetryDashboardFactory.Generate(),
+                            "speed-difference" => _speedDifferenceFactory.Generate(),
+                            _ => null
+                        };
+
+                    if (data is not null)
+                        await BroadcastAsync(widget, data, stoppingToken);
+                }
             }
 
             await Task.Delay(100, stoppingToken);
         }
     }
 
-    public async Task BroadcastAsync(WidgetType widget, object data, CancellationToken? ct = null)
+    public async Task BroadcastAsync(string widget, object data, CancellationToken? ct = null)
     {
         await broadcastLock.WaitAsync();
         try

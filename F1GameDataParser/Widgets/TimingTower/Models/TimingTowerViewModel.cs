@@ -1,8 +1,8 @@
 ﻿using F1GameDataParser.Enums;
 
-namespace F1GameDataParser.ViewModels.TimingTower
+namespace F1GameDataParser.Widgets.TimingTower.Models
 {
-    public class TimingTower
+    public class TimingTowerViewModel
     {
         public GameYear GameYear { get; set; }
         public bool IsRaceSession { get; set; }

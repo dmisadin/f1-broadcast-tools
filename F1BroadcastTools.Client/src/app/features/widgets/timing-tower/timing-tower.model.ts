@@ -1,5 +1,7 @@
-import { DriverStatus, GameYear, ResultStatus, SafetyCarStatus, Team } from "./Enumerations";
-import { TeamDetails } from "./team.model";
+import { DriverStatus, GameYear, ResultStatus, SafetyCarStatus, Team } from "../../../shared/models/Enumerations";
+import { TeamDetails } from "../../../shared/models/team.model";
+
+export const TimingTowerKey = 'timing-tower';
 
 export interface TimingTower {
     gameYear: GameYear;

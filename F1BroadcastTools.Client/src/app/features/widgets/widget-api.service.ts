@@ -18,4 +18,8 @@ export class WidgetApiService {
     updateSettings<T>(widgetKey: string, settings: T) {
         return this.restService.post(`/widgets/${widgetKey}/settings`, settings);
     }
+
+    getSocketUrl(widgetKey: string) {
+        return `ws://localhost:5000/ws/${widgetKey}`;
+    }
 }
