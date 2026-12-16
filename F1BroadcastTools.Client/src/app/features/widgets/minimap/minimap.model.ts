@@ -1,3 +1,5 @@
+export const MinimapKey = 'minimap';
+
 export interface Minimap {
     trackId: number;
     cars: MinimapCar[];

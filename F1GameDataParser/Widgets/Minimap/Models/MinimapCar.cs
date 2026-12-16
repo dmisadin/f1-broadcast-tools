@@ -1,4 +1,4 @@
-﻿namespace F1GameDataParser.ViewModels.Minimap
+﻿namespace F1GameDataParser.Widgets.Minimap.Models
 {
     public class MinimapCar
     {

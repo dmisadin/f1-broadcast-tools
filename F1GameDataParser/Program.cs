@@ -52,7 +52,6 @@ builder.Services.AddSingleton<LatestLapTimeState>();
 builder.Services.AddSingleton<DriversOnFlyingLapState>();
 builder.Services.AddSingleton<FastestSectorTimeState>();
 
-builder.Services.AddTransient<MinimapFactory>();
 builder.Services.AddTransient<StopwatchFactory>();
 builder.Services.AddTransient<HaloTelemetryDashboardFactory>();
 builder.Services.AddTransient<SpeedDifferenceFactory>();
