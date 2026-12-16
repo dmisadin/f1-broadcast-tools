@@ -1,14 +1,15 @@
 ﻿using F1GameDataParser.Enums;
 using F1GameDataParser.Models.Event;
+using F1GameDataParser.Services;
 using F1GameDataParser.State;
 using F1GameDataParser.Utility;
-using F1GameDataParser.ViewModels.SessionEvent;
+using F1GameDataParser.Widgets.SessionEvents.Models;
 
-namespace F1GameDataParser.Services
+namespace F1GameDataParser.Widgets.SessionEvents
 {
     public class SessionEventService
     {
-        public const string SocketKey = "session-events";
+        public const string WidgetKey = "session-events";
 
         private readonly LapState lapState;
         private readonly WebSocketBroadcastService webSocketBroadcastService;
@@ -77,7 +78,7 @@ namespace F1GameDataParser.Services
             if (driver is null)
                 return;
 
-            var eventModel = new SessionEvent
+            var eventModel = new SessionEventViewModel
             {
                 Id = id,
                 Driver = driver,
@@ -85,7 +86,7 @@ namespace F1GameDataParser.Services
                 Description = $"{driver.Name} - {TimeUtility.SecondsToTime(fastestLap.LapTime)}"
             };
 
-            await webSocketBroadcastService.BroadcastAsync(SocketKey, eventModel);
+            await webSocketBroadcastService.BroadcastAsync(WidgetKey, eventModel);
         }
 
         private async Task HandleRetirement(Retirement retirement, long id)
@@ -97,7 +98,7 @@ namespace F1GameDataParser.Services
 
             string? description = retirement.Reason >= ResultReason.Retired ? retirement.Reason?.GetLabel() : null;
 
-            var eventModel = new SessionEvent
+            var eventModel = new SessionEventViewModel
             {
                 Id = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
                 Driver = driver,
@@ -105,19 +106,19 @@ namespace F1GameDataParser.Services
                 Description = description
             };
 
-            await webSocketBroadcastService.BroadcastAsync(SocketKey, eventModel);
+            await webSocketBroadcastService.BroadcastAsync(WidgetKey, eventModel);
         }
 
         private async Task HandleDrsDisabled(DrsDisabled drsDisabled, long id)
         {
-            var eventModel = new SessionEvent
+            var eventModel = new SessionEventViewModel
             {
                 Id = id,
                 Title = "DRS has been disabled.",
                 Description = drsDisabled.DRSDisabledReason.ToString()
             };
 
-            await webSocketBroadcastService.BroadcastAsync(SocketKey, eventModel);
+            await webSocketBroadcastService.BroadcastAsync(WidgetKey, eventModel);
         }
 
         private async Task HandleDriveThroughPenaltyServed(DriveThroughPenaltyServed driveThroughPenaltyServed, long id)
@@ -127,14 +128,14 @@ namespace F1GameDataParser.Services
             if (driver is null)
                 return;
 
-            var eventModel = new SessionEvent
+            var eventModel = new SessionEventViewModel
             {
                 Id = id,
                 Driver = driver,
                 Title = $"{driver.Name} has served a Drive-Through penalty."
             };
 
-            await webSocketBroadcastService.BroadcastAsync(SocketKey, eventModel);
+            await webSocketBroadcastService.BroadcastAsync(WidgetKey, eventModel);
         }
 
         private async Task HandleStopGoPenaltyServed(StopGoPenaltyServed stopGoPenaltyServed, long id)
@@ -144,14 +145,14 @@ namespace F1GameDataParser.Services
             if (driver is null)
                 return;
 
-            var eventModel = new SessionEvent
+            var eventModel = new SessionEventViewModel
             {
                 Id = id,
                 Driver = driver,
                 Title = $"{driver.Name} has served a Stop-Go penalty."
             };
 
-            await webSocketBroadcastService.BroadcastAsync(SocketKey, eventModel);
+            await webSocketBroadcastService.BroadcastAsync(WidgetKey, eventModel);
         }
 
         private async Task HandlePenaltyIssued(Penalty penalty, long id)
@@ -200,7 +201,7 @@ namespace F1GameDataParser.Services
                     return;
             }
 
-            var eventModel = new SessionEvent
+            var eventModel = new SessionEventViewModel
             {
                 Id = id,
                 Driver = driver,
@@ -208,7 +209,7 @@ namespace F1GameDataParser.Services
                 Description = penalty.InfringementType.GetLabel()
             };
 
-            await webSocketBroadcastService.BroadcastAsync(SocketKey, eventModel);
+            await webSocketBroadcastService.BroadcastAsync(WidgetKey, eventModel);
         }
 
         private async Task HandleSafetyCar(SafetyCar safetyCar, long id)
@@ -221,13 +222,13 @@ namespace F1GameDataParser.Services
             else
                 return;
 
-            var eventModel = new SessionEvent
+            var eventModel = new SessionEventViewModel
             {
                 Id = id,
                 Title = $"{safetyCar.SafetyCarType.GetLabel()} {eventType}"
             };
 
-            await webSocketBroadcastService.BroadcastAsync(SocketKey, eventModel);
+            await webSocketBroadcastService.BroadcastAsync(WidgetKey, eventModel);
         }
 
         private async Task HandleSimpleEvents(Event sessionEvent, long id)
@@ -242,13 +243,13 @@ namespace F1GameDataParser.Services
             if (eventMessage is null)
                 return;
 
-            var eventModel = new SessionEvent
+            var eventModel = new SessionEventViewModel
             {
                 Id = id,
                 Title = eventMessage
             };
 
-            await webSocketBroadcastService.BroadcastAsync(SocketKey, eventModel);
+            await webSocketBroadcastService.BroadcastAsync(WidgetKey, eventModel);
         }
     }
 }
