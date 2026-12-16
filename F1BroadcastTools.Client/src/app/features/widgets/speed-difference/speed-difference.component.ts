@@ -1,4 +1,4 @@
-import { Component, computed, OnInit, signal } from '@angular/core';
+import { Component, computed, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { WidgetBaseComponent } from '../widget-base.component';
 import { WidgetApiService } from '../widget-api.service';
 import { SpeedDifference, SpeedDifferenceKey } from './speed-difference.model';
@@ -11,6 +11,7 @@ import { DriverBasicDetails } from '../../../shared/models/driver.model';
     imports: [],
     templateUrl: './speed-difference.component.html',
     styleUrl: './speed-difference.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [WebSocketService]
 })
 export class SpeedDifferenceComponent extends WidgetBaseComponent<SpeedDifference> implements OnInit, OnInit {

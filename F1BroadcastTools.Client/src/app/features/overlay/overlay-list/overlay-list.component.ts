@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { OverlayEndpoints } from '../../../shared/constants/apiUrls';
 import { OverlayDto } from '../../../shared/dtos/overlay.dto';
@@ -12,6 +12,7 @@ import { RestService } from '../../../core/services/rest.service';
     imports: [RouterLink, RouterOutlet],
     templateUrl: './overlay-list.component.html',
     styleUrl: './overlay-list.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [NavigationService]
 })
 export class OverlayListComponent extends BaseListComponent implements OnInit{

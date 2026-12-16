@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { WidgetBaseComponent } from '../widget-base.component';
 import { WidgetApiService } from '../widget-api.service';
 import { SessionEvent, SessionEventsKey } from './session-events.model';
@@ -9,6 +9,7 @@ import { WebSocketService } from '../../../core/services/websocket.service';
 	imports: [],
 	templateUrl: './session-events.component.html',
 	styleUrl: './session-events.component.css',
+	changeDetection: ChangeDetectionStrategy.Eager,
 	providers: [WebSocketService]
 })
 export class SessionEventsComponent extends WidgetBaseComponent<SessionEvent> implements OnInit, OnDestroy {

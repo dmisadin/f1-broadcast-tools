@@ -1,5 +1,5 @@
-import { CommonModule } from "@angular/common";
-import { Component, signal } from "@angular/core";
+
+import { Component, signal, ChangeDetectionStrategy } from "@angular/core";
 import { WebSocketService } from "../../../core/services/websocket.service";
 import { HaloTelemetryDashboard, ERSDeployMode, HaloTelemetryKey } from "./halo-hud.model";
 import { WidgetBaseComponent } from "../widget-base.component";
@@ -9,7 +9,8 @@ import { WidgetApiService } from "../widget-api.service";
     selector: 'halo-hud',
     templateUrl: 'halo-hud.component.html',
     styleUrl: 'halo-hud.component.css',
-    imports: [CommonModule],
+    imports: [],
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [WebSocketService],
 })
 export class HaloHudComponent extends WidgetBaseComponent<HaloTelemetryDashboard> {

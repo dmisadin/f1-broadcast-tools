@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { debounceTime, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
 import { PlayerService } from '../../services/player.service';
@@ -10,6 +10,7 @@ import { AsyncPipe } from '@angular/common';
 @Component({
     selector: 'player-search',
     templateUrl: './player-search.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     imports: [NgSelectComponent, FormsModule, AsyncPipe]
 })
 export class PlayerSearchComponent implements OnInit {

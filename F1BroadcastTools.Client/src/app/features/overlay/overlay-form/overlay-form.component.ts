@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { ModalDialogComponent } from "../../../shared/components/modal-dialog/modal-dialog.component";
 import { BaseFormComponent } from '../../../shared/components/forms/base-form.component';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,6 +10,7 @@ import { OverlayEndpoints } from '../../../shared/constants/apiUrls';
     imports: [ModalDialogComponent, ReactiveFormsModule],
     templateUrl: './overlay-form.component.html',
     styleUrl: './overlay-form.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [NavigationService]
 })
 export class OverlayFormComponent extends BaseFormComponent {

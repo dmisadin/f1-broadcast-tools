@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { ModalDialogComponent } from "../../../../shared/components/modal-dialog/modal-dialog.component";
 import { NgSelectModule } from "@ng-select/ng-select";
 import { WidgetDto, WidgetType } from '../../../../shared/dtos/widget.dto';
@@ -12,6 +12,7 @@ import { WidgetEndpoints } from '../../../../shared/constants/apiUrls';
     imports: [FormsModule, ModalDialogComponent, NgSelectModule],
     templateUrl: './widget-form.component.html',
     styleUrl: './widget-form.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [NavigationService]
 })
 export class WidgetFormComponent extends BaseFormComponent implements OnInit {

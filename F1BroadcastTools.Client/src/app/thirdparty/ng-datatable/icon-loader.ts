@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 @Component({
     standalone: false,
     selector: 'icon-loader',
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <svg width="84" height="84" viewBox="0 0 24 24" class="bh-loader bh-text-primary">
             <circle cx="18" cy="12" r="0" fill="currentColor">

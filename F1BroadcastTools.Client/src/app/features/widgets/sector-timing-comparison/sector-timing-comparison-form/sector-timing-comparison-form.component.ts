@@ -1,4 +1,4 @@
-import { Component, computed, OnInit, signal } from '@angular/core';
+import { Component, computed, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { WidgetApiService } from '../../widget-api.service';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DriverStateService } from '../../../../shared/services/states/driver-state.service';
@@ -12,6 +12,7 @@ import { RouterLink } from '@angular/router';
     selector: 'sector-timing-comparison-form',
     imports: [FormsModule, NgSelectModule, ReactiveFormsModule, TeamLogoComponent, RouterLink],
     templateUrl: './sector-timing-comparison-form.component.html',
+    changeDetection: ChangeDetectionStrategy.Eager,
     styleUrl: './sector-timing-comparison-form.component.css'
 })
 export class SectorTimingComparisonFormComponent implements OnInit {

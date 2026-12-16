@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { RestService } from '../../core/services/rest.service';
 import { NavigationService } from '../../core/services/navigation.service';
@@ -13,6 +13,7 @@ import { IpcService } from '../../core/services/ipc.service';
     imports: [RouterLink, RouterOutlet, RouterLinkActive],
     templateUrl: './overlay.component.html',
     styleUrl: './overlay.component.css',
+    changeDetection: ChangeDetectionStrategy.Eager,
     providers: [NavigationService]
 })
 export class OverlayComponent implements OnInit {

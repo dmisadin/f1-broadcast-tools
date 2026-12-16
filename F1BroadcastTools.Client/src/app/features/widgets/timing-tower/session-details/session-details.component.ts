@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, Input, computed, effect, input, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { SectorsYellowFlagsPipe } from '../pipes/sectors-yellow-flags.pipe';
 import { SafetyCarStatus } from '../../../../shared/models/Enumerations';
 
@@ -7,7 +7,7 @@ import { SafetyCarStatus } from '../../../../shared/models/Enumerations';
     selector: 'session-details',
     templateUrl: './session-details.component.html',
     styleUrl: './session-details.component.css',
-    imports: [CommonModule, SectorsYellowFlagsPipe],
+    imports: [SectorsYellowFlagsPipe],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class SessionDetailsComponent {

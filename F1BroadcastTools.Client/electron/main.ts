@@ -29,7 +29,7 @@ function resolveBackendPath(): string {
         // Your dev exe path (adjust if you use Debug)
         return path.join(
             __dirname,
-            '../../F1GameDataParser/bin/Release/net8.0/win-x64/publish/F1GameDataParser.exe'
+            '../../F1GameDataParser/bin/Release/net10.0/win-x64/publish/F1GameDataParser.exe'
         );
     }
     // In production we ship the backend into resources/backend via extraResources.
