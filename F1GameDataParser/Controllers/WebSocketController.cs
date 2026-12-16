@@ -34,9 +34,6 @@ public class WebSocketController : ControllerBase
     [HttpGet("stopwatch-list")]
     public async Task ConnectStopwatchList() => await HandleConnection("stopwatch-list");
 
-    [HttpGet("halo-telemetry")]
-    public async Task ConnectHaloTelemetry() => await HandleConnection("halo-telemetry");
-
     [HttpGet(SessionEventService.SocketKey)]
     public async Task ConnectSessionEvents() => await HandleConnection(SessionEventService.SocketKey);
 

@@ -1,6 +1,6 @@
 ﻿using F1GameDataParser.Enums;
 
-namespace F1GameDataParser.ViewModels.TelemetryDashboard
+namespace F1GameDataParser.Widgets.HaloTelemetry.Models
 {
     public class HybridTelemetryDashboard : TelemetryDashboard
     {

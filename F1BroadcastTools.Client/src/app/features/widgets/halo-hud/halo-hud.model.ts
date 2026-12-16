@@ -1,4 +1,6 @@
-import { DriverBasicDetails } from "./driver.model";
+import { DriverBasicDetails } from "../../../shared/models/driver.model";
+
+export const HaloTelemetryKey = 'halo-telemetry';
 
 export interface TelemetryDashboard {
     vehicleIdx: number;

@@ -53,7 +53,6 @@ builder.Services.AddSingleton<DriversOnFlyingLapState>();
 builder.Services.AddSingleton<FastestSectorTimeState>();
 
 builder.Services.AddTransient<StopwatchFactory>();
-builder.Services.AddTransient<HaloTelemetryDashboardFactory>();
 builder.Services.AddTransient<DriverOverrideService>();
 builder.Services.AddTransient<DriverDetailService>();
 
