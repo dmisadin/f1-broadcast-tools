@@ -1,8 +1,6 @@
 ﻿using F1GameDataParser.Widgets;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using System.Net.WebSockets;
-using System.Text;
 using System.Text.Json;
 
 public class WebSocketBroadcastService : BackgroundService
@@ -14,8 +12,6 @@ public class WebSocketBroadcastService : BackgroundService
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase
     };
-
-    private readonly SemaphoreSlim broadcastLock = new(1, 1);
 
     public WebSocketBroadcastService(WebSocketConnectionManager connections,
                                        IServiceScopeFactory scopeFactory)
@@ -41,8 +37,13 @@ public class WebSocketBroadcastService : BackgroundService
                         ? registeredWidget.GetViewModel()
                         : null;
 
-                    if (data is not null)
-                        await BroadcastAsync(widget, data, stoppingToken);
+                    if (data is null)
+                        continue;
+
+                    var payload = JsonSerializer.SerializeToUtf8Bytes(data, _jsonOptions);
+
+                    foreach (var connection in _connections.GetConnections(widget))
+                        connection.SendState(payload);
                 }
             }
 
@@ -50,41 +51,15 @@ public class WebSocketBroadcastService : BackgroundService
         }
     }
 
-    public async Task BroadcastAsync(string widget, object data, CancellationToken? ct = null)
+    public void BroadcastEvent(string widget, object data)
     {
-        await broadcastLock.WaitAsync();
-        try
-        {
-            var sockets = _connections.GetSockets(widget).ToList();
-            if (sockets.Count == 0)
-                return;
+        var connections = _connections.GetConnections(widget);
+        if (connections.Count == 0)
+            return;
 
-            var json = JsonSerializer.Serialize(data, _jsonOptions);
-            var buffer = Encoding.UTF8.GetBytes(json);
-            var segment = new ArraySegment<byte>(buffer);
+        var payload = JsonSerializer.SerializeToUtf8Bytes(data, _jsonOptions);
 
-            foreach (var socket in sockets)
-            {
-                if (socket.State == WebSocketState.Open)
-                {
-                    try
-                    {
-                        await socket.SendAsync(segment, WebSocketMessageType.Text, true, ct ?? CancellationToken.None);
-                    }
-                    catch
-                    {
-                        _connections.RemoveSocket(widget, socket);
-                    }
-                }
-                else
-                {
-                    _connections.RemoveSocket(widget, socket);
-                }
-            }
-        }
-        finally
-        {
-            broadcastLock.Release();
-        }
+        foreach (var connection in connections)
+            connection.SendEvent(payload);
     }
 }

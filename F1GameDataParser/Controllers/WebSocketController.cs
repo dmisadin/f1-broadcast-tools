@@ -29,9 +29,9 @@ public class WebSocketController : ControllerBase
     }
 
     [HttpGet(SessionEventService.WidgetKey)]
-    public async Task ConnectSessionEvents() => await HandleConnection(SessionEventService.WidgetKey);
+    public async Task ConnectSessionEvents() => await HandleConnection(SessionEventService.WidgetKey, bufferSize: 100);
 
-    private async Task HandleConnection(string widgetType)
+    private async Task HandleConnection(string widgetType, int bufferSize = 1)
     {
         if (!HttpContext.WebSockets.IsWebSocketRequest)
         {
@@ -39,8 +39,12 @@ public class WebSocketController : ControllerBase
             return;
         }
 
-        var socket = await HttpContext.WebSockets.AcceptWebSocketAsync();
-        webSocketConnectionManager.AddSocket(widgetType, socket);
+        using var socket = await HttpContext.WebSockets.AcceptWebSocketAsync();
+        using var sendCancellation = CancellationTokenSource.CreateLinkedTokenSource(HttpContext.RequestAborted);
+        var connection = new WebSocketConnection(socket, bufferSize);
+
+        webSocketConnectionManager.AddConnection(widgetType, connection);
+        var sending = connection.RunSendLoopAsync(sendCancellation.Token);
         Console.WriteLine($"[WebSocket] {widgetType} connected");
 
         var buffer = new byte[512];
@@ -53,9 +57,19 @@ public class WebSocketController : ControllerBase
                     break;
             }
         }
+        catch (WebSocketException) { }
+        catch (OperationCanceledException) { }
         finally
         {
-            webSocketConnectionManager.RemoveSocket(widgetType, socket);
+            webSocketConnectionManager.RemoveConnection(widgetType, connection);
+            connection.Complete();
+            sendCancellation.Cancel();
+            try
+            {
+                await sending;
+            }
+            catch (OperationCanceledException) { }
+            catch (WebSocketException) { }
             try
             {
                 await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Closing", CancellationToken.None);
