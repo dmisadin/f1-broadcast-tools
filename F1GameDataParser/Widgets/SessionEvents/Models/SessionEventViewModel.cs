@@ -1,8 +1,9 @@
-﻿using System.ComponentModel;
+﻿using F1GameDataParser.ViewModels;
+using System.ComponentModel;
 
-namespace F1GameDataParser.ViewModels.SessionEvent
+namespace F1GameDataParser.Widgets.SessionEvents.Models
 {
-    public class SessionEvent
+    public class SessionEventViewModel
     {
         public long Id { get; set; }
         public DriverBasicDetails? Driver { get; set; }

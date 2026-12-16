@@ -1,5 +1,5 @@
-﻿using F1GameDataParser.Services;
-using F1GameDataParser.Widgets;
+﻿using F1GameDataParser.Widgets;
+using F1GameDataParser.Widgets.SessionEvents;
 using Microsoft.AspNetCore.Mvc;
 using System.Net.WebSockets;
 
@@ -28,8 +28,8 @@ public class WebSocketController : ControllerBase
         await HandleConnection(key);
     }
 
-    [HttpGet(SessionEventService.SocketKey)]
-    public async Task ConnectSessionEvents() => await HandleConnection(SessionEventService.SocketKey);
+    [HttpGet(SessionEventService.WidgetKey)]
+    public async Task ConnectSessionEvents() => await HandleConnection(SessionEventService.WidgetKey);
 
     private async Task HandleConnection(string widgetType)
     {
