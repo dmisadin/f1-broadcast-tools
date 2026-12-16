@@ -1,6 +1,9 @@
 import { DriverBasicDetails } from "./driver.model";
 import { GameYear } from "./Enumerations";
 
+export const StopwatchListKey = 'stopwatch-list';
+export const StopwatchSpectatedKey = 'stopwatch-spectated';
+
 export interface StopwatchBase {
     gameYear: GameYear;
     fastestLap: FastestQualifyingLap | null;

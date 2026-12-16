@@ -6,7 +6,6 @@ using F1GameDataParser.GameProfiles.F123.Handlers;
 using F1GameDataParser.GameProfiles.F125;
 using F1GameDataParser.GameProfiles.F125.Handlers;
 using F1GameDataParser.GameProfiles.F1Common;
-using F1GameDataParser.Mapping.ViewModelFactories;
 using F1GameDataParser.Services;
 using F1GameDataParser.Services.GameSwitch;
 using F1GameDataParser.Startup;
@@ -52,7 +51,6 @@ builder.Services.AddSingleton<LatestLapTimeState>();
 builder.Services.AddSingleton<DriversOnFlyingLapState>();
 builder.Services.AddSingleton<FastestSectorTimeState>();
 
-builder.Services.AddTransient<StopwatchFactory>();
 builder.Services.AddTransient<DriverOverrideService>();
 builder.Services.AddTransient<DriverDetailService>();
 

@@ -1,7 +1,7 @@
 ﻿using F1GameDataParser.Enums;
 using F1GameDataParser.ViewModels.Enums;
 
-namespace F1GameDataParser.ViewModels.Stopwatch
+namespace F1GameDataParser.Widgets.Stopwatch.Models
 {
     public class StopwatchCar
     {
