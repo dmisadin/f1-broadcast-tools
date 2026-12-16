@@ -1,8 +1,9 @@
 import { CommonModule } from "@angular/common";
 import { Component, signal } from "@angular/core";
 import { WebSocketService } from "../../../core/services/websocket.service";
-import { HaloTelemetryDashboard, ERSDeployMode } from "../../../shared/models/telemetry.model";
+import { HaloTelemetryDashboard, ERSDeployMode, HaloTelemetryKey } from "./halo-hud.model";
 import { WidgetBaseComponent } from "../widget-base.component";
+import { WidgetApiService } from "../widget-api.service";
 
 @Component({
     selector: 'halo-hud',
@@ -15,7 +16,8 @@ export class HaloHudComponent extends WidgetBaseComponent<HaloTelemetryDashboard
     carTelemetry = signal<HaloTelemetryDashboard | null>(null);
     ersDeployMode = ERSDeployMode;
 
-    constructor(private webSocketService: WebSocketService<HaloTelemetryDashboard>) { super(); }
+    constructor(private webSocketService: WebSocketService<HaloTelemetryDashboard>,
+                private widgetApi: WidgetApiService) { super(); }
 
     ngOnInit(): void {
         const placeholder = this.placeholderData();
@@ -23,7 +25,7 @@ export class HaloHudComponent extends WidgetBaseComponent<HaloTelemetryDashboard
             this.carTelemetry.set(placeholder);
             return;
         }
-        this.webSocketService.connect('ws://localhost:5000/ws/halo-telemetry');
+        this.webSocketService.connect(this.widgetApi.getSocketUrl(HaloTelemetryKey));
         this.webSocketService.onMessage().subscribe((data: HaloTelemetryDashboard) => {
             this.carTelemetry.set(data);
         });

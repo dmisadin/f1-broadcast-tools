@@ -1,4 +1,4 @@
-﻿namespace F1GameDataParser.ViewModels.TelemetryDashboard
+﻿namespace F1GameDataParser.Widgets.HaloTelemetry.Models
 {
     public class TelemetryDashboard
     {

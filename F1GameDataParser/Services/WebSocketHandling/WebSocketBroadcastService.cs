@@ -11,7 +11,6 @@ public class WebSocketBroadcastService : BackgroundService
     private readonly WebSocketConnectionManager _connections;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly StopwatchFactory _stopwatchFactory;
-    private readonly HaloTelemetryDashboardFactory _haloTelemetryDashboardFactory;
 
     private readonly JsonSerializerOptions _jsonOptions = new()
     {
@@ -22,13 +21,11 @@ public class WebSocketBroadcastService : BackgroundService
 
     public WebSocketBroadcastService(WebSocketConnectionManager connections,
                                        IServiceScopeFactory scopeFactory,
-                                       StopwatchFactory stopwatchFactory,
-                                       HaloTelemetryDashboardFactory haloTelemetryDashboardFactory)
+                                       StopwatchFactory stopwatchFactory)
     {
         _connections = connections;
         _scopeFactory = scopeFactory;
         _stopwatchFactory = stopwatchFactory;
-        _haloTelemetryDashboardFactory = haloTelemetryDashboardFactory;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -50,7 +47,6 @@ public class WebSocketBroadcastService : BackgroundService
                         {
                             "stopwatch-spectated" => _stopwatchFactory.GenerateSpectated(),
                             "stopwatch-list" => _stopwatchFactory.Generate(),
-                            "halo-telemetry" => _haloTelemetryDashboardFactory.Generate(),
                             _ => null
                         };
 

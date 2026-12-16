@@ -1,6 +1,8 @@
-﻿namespace F1GameDataParser.ViewModels.TelemetryDashboard
+﻿using F1GameDataParser.ViewModels;
+
+namespace F1GameDataParser.Widgets.HaloTelemetry.Models
 {
-    public class HaloTelemetryDashboard : HybridTelemetryDashboard
+    public class HaloTelemetryViewModel : HybridTelemetryDashboard
     {
         public byte Turn { get; set; } = 0;
         public DriverBasicDetails? Driver { get; set; }
