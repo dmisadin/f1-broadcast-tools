@@ -1,5 +1,5 @@
 @let weatherForecast = this.weatherForecast();
-@let isNightRace = this.weatherForecast()?.isNightRace;
+@let isNightRace = $safeNavigationMigration(this.weatherForecast()?.isNightRace);
 
 <div class="weather-forecast">
     <div class="weather-header"> Weather Forecast </div>

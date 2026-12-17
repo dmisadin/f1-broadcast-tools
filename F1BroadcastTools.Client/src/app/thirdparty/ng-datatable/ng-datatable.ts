@@ -1,5 +1,6 @@
 import {
     ChangeDetectionStrategy,
+    ChangeDetectorRef,
     Component,
     ContentChildren,
     EventEmitter,
@@ -88,7 +89,7 @@ export class NgDataTableComponent {
     oldColumns: GridColumn[] = [];
     uniqueKey: string = '';
 
-    constructor(private sanitizer: DomSanitizer) {}
+    constructor(private sanitizer: DomSanitizer, private cdr: ChangeDetectorRef) {}
     ngOnInit() {
         this.initDeafultValues();
         this.changeRows();
@@ -601,6 +602,7 @@ export class NgDataTableComponent {
                 this.checkboxChange();
             }
             this.rowClick.emit(item);
+            this.cdr.markForCheck();
         }, this.delay);
     }
 

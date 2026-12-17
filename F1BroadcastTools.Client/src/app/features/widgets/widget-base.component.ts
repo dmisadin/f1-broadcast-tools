@@ -1,6 +1,9 @@
-import { signal, inject, Component, Injectable, input } from "@angular/core";
+import { ChangeDetectionStrategy, Component, input } from "@angular/core";
 
-@Component({ template: '' })
+@Component({
+    template: '',
+    changeDetection: ChangeDetectionStrategy.OnPush
+})
 export abstract class WidgetBaseComponent<TViewModel> {
     placeholderData = input<TViewModel>();
 

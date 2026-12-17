@@ -1,12 +1,13 @@
-import { Component, HostListener, input, output } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, HostListener, input, output, ChangeDetectionStrategy } from '@angular/core';
+
 import { CdkTrapFocus } from '@angular/cdk/a11y';
 
 @Component({
     selector: 'modal-dialog',
-    imports: [CommonModule, CdkTrapFocus],
+    imports: [CdkTrapFocus],
     templateUrl: './modal-dialog.component.html',
     styleUrls: ['./modal-dialog.component.css'],
+    changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         '[class.open]': 'open()',
     }

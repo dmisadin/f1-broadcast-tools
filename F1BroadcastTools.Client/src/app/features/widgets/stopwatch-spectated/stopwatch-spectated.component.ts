@@ -1,15 +1,16 @@
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { StopwatchCar, StopwatchSpectated, StopwatchSpectatedKey } from '../../../shared/models/stopwatch.model';
 import { WebSocketService } from '../../../core/services/websocket.service';
 import { StopwatchBaseComponent } from '../stopwatch-base.component';
 import { WidgetApiService } from '../widget-api.service';
 import { StopwatchComponent } from "../stopwatch-list/stopwatch/stopwatch.component";
-import { CommonModule } from '@angular/common';
+
 
 @Component({
     selector: 'stopwatch-spectated',
-    imports: [CommonModule, StopwatchComponent],
+    imports: [StopwatchComponent],
     templateUrl: './stopwatch-spectated.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [WebSocketService]
 })
 export class StopwatchSpectatedComponent extends StopwatchBaseComponent<StopwatchSpectated> implements OnInit, OnDestroy {

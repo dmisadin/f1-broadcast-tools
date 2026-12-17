@@ -1,14 +1,18 @@
-<nav class="sidebar" [class.collapsed]="isCollapsed">
-    <button class="toggle-btn" (click)="toggleSidebar()">
-        {{ isCollapsed ? '☰' : '✖' }}
-    </button>
+<nav class="sidebar" [class.collapsed]="isCollapsed()">
+  <button class="toggle-btn" (click)="toggleSidebar()">
+    {{ isCollapsed() ? '☰' : '✖' }}
+  </button>
 
-    <ul>
-        <li *ngFor="let item of menuItems">
-            <a [routerLink]="item.route">
-                <span class="icon">{{ item.icon }}</span>
-                <span class="label" *ngIf="!isCollapsed">{{ item.label }}</span>
-            </a>
-        </li>
-    </ul>
+  <ul>
+    @for (item of menuItems; track item) {
+      <li>
+        <a [routerLink]="item.route">
+          <span class="icon">{{ item.icon }}</span>
+          @if (!isCollapsed()) {
+            <span class="label">{{ item.label }}</span>
+          }
+        </a>
+      </li>
+    }
+  </ul>
 </nav>

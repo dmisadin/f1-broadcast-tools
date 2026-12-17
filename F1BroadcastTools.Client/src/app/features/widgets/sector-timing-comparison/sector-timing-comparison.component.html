@@ -1,5 +1,5 @@
-@let driverTiming = driverPreviousLapDetails()?.lapTiming;
-@let comparingDriverTiming = comparingDriverPreviousLapDetails()?.lapTiming;
+@let driverTiming = $safeNavigationMigration(driverPreviousLapDetails()?.lapTiming);
+@let comparingDriverTiming = $safeNavigationMigration(comparingDriverPreviousLapDetails()?.lapTiming);
 
 <!-- @if (driverPreviousLapDetails() && comparingDriverPreviousLapDetails()) { -->
 <div class="previous-lap-sector-comparison" [style.background]="gradient()">
@@ -7,12 +7,12 @@
         <div class="name">{{ driverPreviousLapDetails()?.driver?.name }}</div>
         <div class="lap-details">
             <team-logo class="team" [game]="driverPreviousLapDetails()?.driver?.teamDetails?.gameYear ?? GameYear.F125"
-                [team]="driverPreviousLapDetails()?.driver?.teamId"
-                [color]="driverPreviousLapDetails()?.driver?.teamDetails?.secondaryColor">
+                [team]="$safeNavigationMigration(driverPreviousLapDetails()?.driver?.teamId)"
+                [color]="$safeNavigationMigration(driverPreviousLapDetails()?.driver?.teamDetails?.secondaryColor)">
             </team-logo>
             <div class="lap-time">{{ driverTiming?.lapTime }}</div>
             <div class="tyre" [style.background-image]="tyreCompoundUrl()">
-                <img [src]="tyreCompoundUrl()" [alt]="driverPreviousLapDetails()?.visualTyreCompound">
+                <img [src]="tyreCompoundUrl()" [alt]="$safeNavigationMigration(driverPreviousLapDetails()?.visualTyreCompound)">
             </div>
         </div>
         <div class="position">{{ driverPreviousLapDetails()?.position }}</div>
@@ -41,12 +41,12 @@
         <div class="name">{{ comparingDriverPreviousLapDetails()?.driver?.name }}</div>
         <div class="lap-details">
             <div class="tyre" [style.background-image]="comparingTyreCompoundUrl()">
-                <img [src]="comparingTyreCompoundUrl()" [alt]="comparingDriverPreviousLapDetails()?.visualTyreCompound">
+                <img [src]="comparingTyreCompoundUrl()" [alt]="$safeNavigationMigration(comparingDriverPreviousLapDetails()?.visualTyreCompound)">
             </div>
             <div class="lap-time lap-gap" [class]="comparingLapStatusClass()">{{ comparingDriverTiming?.lapTime }}</div>
             <team-logo class="team" [game]="comparingDriverPreviousLapDetails()?.driver?.teamDetails?.gameYear ?? GameYear.F125"
-                [team]="comparingDriverPreviousLapDetails()?.driver?.teamId"
-                [color]="comparingDriverPreviousLapDetails()?.driver?.teamDetails?.secondaryColor">
+                [team]="$safeNavigationMigration(comparingDriverPreviousLapDetails()?.driver?.teamId)"
+                [color]="$safeNavigationMigration(comparingDriverPreviousLapDetails()?.driver?.teamDetails?.secondaryColor)">
             </team-logo>
         </div>
         <div class="position">{{ comparingDriverPreviousLapDetails()?.position }}</div>
