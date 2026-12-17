@@ -16,7 +16,7 @@ import { SauberLogoComponent } from './sauber-logo/sauber-logo.component';
     imports: [MercedesLogoComponent, FerrariLogoComponent, RedBullRacingLogoComponent, WilliamsLogoComponent, AstonMartinLogoComponent,
             AlpineLogoComponent, RacingBullsLogoComponent, HaasLogoComponent, MclarenLogoComponent, SauberLogoComponent],
     templateUrl: './f1-25-team-logo.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './f1-25-team-logo.component.css'
 })
 export class F125TeamLogoComponent {

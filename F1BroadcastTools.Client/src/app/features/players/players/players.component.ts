@@ -1,6 +1,6 @@
-import { Component, ViewChild, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ViewChild, ChangeDetectionStrategy, inject, signal } from '@angular/core';
+import { form, FormField, FormRoot, minLength, required } from '@angular/forms/signals';
 import { GridColumn } from '../../../thirdparty/ng-datatable/modals';
-import { FormGroup, FormBuilder, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Nationality } from '../../../shared/models/Enumerations';
 import { KeyNumberPair } from '../../../shared/models/common';
 import { RestService } from '../../../core/services/rest.service';
@@ -14,8 +14,8 @@ import { GridComponent } from '../../../shared/components/grid/grid/grid.compone
     selector: 'players',
     templateUrl: './players.component.html',
     styleUrl: './players.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [ReactiveFormsModule, GridComponent]
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [FormField, FormRoot, GridComponent]
 })
 export class PlayersComponent {
     cols: Array<GridColumn> = [
@@ -43,29 +43,25 @@ export class PlayersComponent {
     controller: any;
     timer: any;
 
+    private restService = inject(RestService);
+
     playerEndpoints = PlayerEndpoints;
-    form: FormGroup;
-    nationalities: KeyNumberPair[];
+    readonly playerForm = form(signal({ name: '', nationality: '0' }), s => {
+        required(s.name, { message: 'Name is required.' });
+        minLength(s.name, 3, { message: 'Minimum 3 characters required.' });
+        required(s.nationality, { message: 'Nationality is required.' });
+    });
+    nationalities: KeyNumberPair[] = Object.entries(Nationality)
+        .filter(([key, value]) => typeof value === 'number') // Ensure it's a number
+        .map(([key, value]) => ({ key, value: value as number }));
     gridRequest: GridRequest;
 
-    constructor(private fb: FormBuilder,
-                private restService: RestService)
-    {
-        this.form = this.fb.group({
-            name: ['', [Validators.required, Validators.minLength(3)]],
-            nationality: [0, Validators.required]
-        });
-
-        this.nationalities = Object.entries(Nationality)
-            .filter(([key, value]) => typeof value === 'number') // Ensure it's a number
-            .map(([key, value]) => ({ key, value: value as number }));
-    }
-
     onSubmit() {
-        if (this.form.invalid) 
+        if (this.playerForm().invalid()) 
             return;
 
-        const newPlayer = { name: this.form.value.name, nationality: parseInt(this.form.value.nationality)};
+        const { name, nationality } = this.playerForm().value();
+        const newPlayer = { name, nationality: parseInt(nationality) };
 
         this.restService.post<Player>(PlayerEndpoints.add, newPlayer).subscribe(result => console.log(result));
     }

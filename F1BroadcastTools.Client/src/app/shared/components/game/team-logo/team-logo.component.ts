@@ -8,7 +8,7 @@ import { F125TeamLogoComponent } from '../f1-25/f1-25-team-logo/f1-25-team-logo.
     standalone: true,
     imports: [F123TeamLogoComponent, F125TeamLogoComponent],
     templateUrl: './team-logo.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './team-logo.component.css'
 })
 export class TeamLogoComponent {

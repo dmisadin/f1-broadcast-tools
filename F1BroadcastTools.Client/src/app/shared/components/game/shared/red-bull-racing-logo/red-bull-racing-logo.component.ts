@@ -5,7 +5,7 @@ import { TeamLogoBase } from '../team-logo-base';
   selector: 'red-bull-racing-logo',
   imports: [],
   templateUrl: './red-bull-racing-logo.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './red-bull-racing-logo.component.css'
 })
 export class RedBullRacingLogoComponent extends TeamLogoBase {

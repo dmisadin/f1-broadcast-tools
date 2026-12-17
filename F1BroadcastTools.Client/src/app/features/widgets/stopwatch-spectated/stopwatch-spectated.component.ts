@@ -10,7 +10,7 @@ import { StopwatchComponent } from "../stopwatch-list/stopwatch/stopwatch.compon
     selector: 'stopwatch-spectated',
     imports: [StopwatchComponent],
     templateUrl: './stopwatch-spectated.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [WebSocketService]
 })
 export class StopwatchSpectatedComponent extends StopwatchBaseComponent<StopwatchSpectated> implements OnInit, OnDestroy {

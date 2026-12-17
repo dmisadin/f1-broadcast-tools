@@ -1,14 +1,14 @@
-<form [formGroup]="sharedFormService.form" class="tab-form">
-    <!-- 
+<form class="tab-form" [formRoot]="form">
+    <!--
     <ng-container>
         <section>
             <label for="test1">Test 1</label>
-            <switch [id]="'test1'" formControlName="test1"></switch>
+            <switch [id]="'test1'" [formField]="form.test1"></switch>
         </section>
-        
+
         <section>
             <label for="test2">Test 2</label>
-            <switch [id]="'test2'" formControlName="test2"></switch>
+            <switch [id]="'test2'" [formField]="form.test2"></switch>
         </section>
     </ng-container>
      -->

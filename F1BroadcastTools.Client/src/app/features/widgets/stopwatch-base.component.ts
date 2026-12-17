@@ -3,8 +3,10 @@ import { FastestQualifyingLap, SectorTimeStatus } from "../../shared/models/stop
 import { WidgetBaseComponent } from "./widget-base.component";
 import { GameYear } from "../../shared/models/Enumerations";
 
-@Component({ changeDetection: ChangeDetectionStrategy.Eager,
- template: '' })
+@Component({
+    template: '',
+    changeDetection: ChangeDetectionStrategy.OnPush
+})
 export abstract class StopwatchBaseComponent<TViewModel> extends WidgetBaseComponent<TViewModel> {
     gameYear = signal<GameYear>(GameYear.F123);
     fastestLap = signal<FastestQualifyingLap | null>(null);

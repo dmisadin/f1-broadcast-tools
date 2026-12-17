@@ -1,4 +1,4 @@
-import { Component, OnInit, ChangeDetectionStrategy } from "@angular/core";
+import { Component, ChangeDetectionStrategy, inject, signal } from "@angular/core";
 import { RestService } from "../../../core/services/rest.service";
 import { DriverOverrideDto } from "../../../shared/models/dtos";
 import { DriverOverrideEndpoints } from "../../../shared/constants/apiUrls";
@@ -9,31 +9,30 @@ import { TeamLogoComponent } from "../../../shared/components/game/team-logo/tea
     selector: 'driver-overrides',
     templateUrl: 'driver-overrides.component.html',
     styleUrl: 'driver-overrides.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PlayerSearchComponent, TeamLogoComponent]
 })
-export class DriverOverridesComponent implements OnInit {
-    drivers: DriverOverrideDto[]
+export class DriverOverridesComponent {
+    private restService = inject(RestService);
 
-    constructor(private restService: RestService) { }
+    readonly drivers = signal<DriverOverrideDto[]>([]);
 
-    ngOnInit(): void {
+    constructor() {
         this.refresh();
     }
 
     onPlayerChange(driverId: number, playerId?: number) {
-        const driver = this.drivers.find(d => d.id === driverId);
-        if(driver)
-            driver.playerId = playerId;
+        this.drivers.update(drivers => drivers.map(driver =>
+            driver.id === driverId ? { ...driver, playerId } : driver
+        ));
     }
 
     refresh() {
-        this.restService.get<DriverOverrideDto[]>(DriverOverrideEndpoints.getAll).subscribe(result => {
-            this.drivers = result;
-        });
+        this.restService.get<DriverOverrideDto[]>(DriverOverrideEndpoints.getAll)
+            .subscribe(result => this.drivers.set(result));
     }
-    
+
     update() {
-        this.restService.post<DriverOverrideDto[]>(DriverOverrideEndpoints.update, this.drivers).subscribe();
+        this.restService.post<DriverOverrideDto[]>(DriverOverrideEndpoints.update, this.drivers()).subscribe();
     }
 }

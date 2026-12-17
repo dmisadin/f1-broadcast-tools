@@ -1,10 +1,10 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { OverlayEndpoints } from '../../../shared/constants/apiUrls';
 import { OverlayDto } from '../../../shared/dtos/overlay.dto';
 import { BaseListComponent } from '../../../shared/components/list/base-list.component';
 import { NavigationService } from '../../../core/services/navigation.service';
-import { GridComponent } from '../../../shared/components/grid/grid/grid.component';
 import { RestService } from '../../../core/services/rest.service';
 
 @Component({
@@ -12,21 +12,17 @@ import { RestService } from '../../../core/services/rest.service';
     imports: [RouterLink, RouterOutlet],
     templateUrl: './overlay-list.component.html',
     styleUrl: './overlay-list.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [NavigationService]
 })
-export class OverlayListComponent extends BaseListComponent implements OnInit{
+export class OverlayListComponent extends BaseListComponent {
+    private restService = inject(RestService);
+
     protected override pageTitle: string = "Overlays";
-    overlays: OverlayDto[] = [];
-
-    constructor(private restService: RestService) {
-        super();
-    }
-
-    ngOnInit(): void {
-        this.restService.get<OverlayDto[]>(OverlayEndpoints.customEndpoint("get-all"))
-                        .subscribe(result => this.overlays = result);
-    }
+    readonly overlays = toSignal(
+        this.restService.get<OverlayDto[]>(OverlayEndpoints.customEndpoint("get-all")),
+        { initialValue: [] }
+    );
 
     onRowClick(id: number) {
         this.navigationService.navigateToRelative(id.toString());

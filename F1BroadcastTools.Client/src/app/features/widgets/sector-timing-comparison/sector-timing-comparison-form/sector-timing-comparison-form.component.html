@@ -1,12 +1,12 @@
-<form class="select-overlay-form" (ngSubmit)="onFormSubmit()" [formGroup]="form">
+<form class="select-overlay-form" [formRoot]="settingsForm" (submit)="onFormSubmit()">
     <h3 modal-header id="product-modal-title">
         <a routerLink="/widgets/sector-timing-comparison">Sector Timing Comparison</a>
     </h3>
 
     <section>
         <label for="driver-select">Select driver</label>
-        <ng-select class="driver-select" name="driver-select" id="driver-select"
-            formControlName="vehicleIdx"
+        <ng-select class="driver-select" id="driver-select"
+            [formField]="settingsForm.vehicleIdx"
             [items]="drivers()" 
             [searchable]="true"
             [clearable]="true"
@@ -28,9 +28,9 @@
     </section>
 
     <section>
-        <label for="driver-select">Select comparing driver</label>
-        <ng-select class="driver-select" name="driver-select" id="driver-select"
-            formControlName="comparingVehicleIdx"
+        <label for="comparing-driver-select">Select comparing driver</label>
+        <ng-select class="driver-select" id="comparing-driver-select"
+            [formField]="settingsForm.comparingVehicleIdx"
             [items]="drivers()" 
             [searchable]="true"
             [clearable]="true"
@@ -53,12 +53,12 @@
 
     <section>
         <label for="lap-number">Lap number</label>
-        <input type="number" name="lap-number" id="lap-number" formControlName="lapNumber">
+        <input type="number" id="lap-number" [formField]="settingsForm.lapNumber">
     </section>
 
     <section class="form-buttons">
         <button type="button" class="btn btn-secondary" (click)="onFormClear()"> Clear </button>
-        <button type="submit" class="btn btn-primary" [disabled]="isLoading() || form.invalid">
+        <button type="submit" class="btn btn-primary" [disabled]="isLoading() || settingsForm().invalid()">
             {{ isLoading() ? 'Loading' : 'Update' }}
         </button>
     </section>

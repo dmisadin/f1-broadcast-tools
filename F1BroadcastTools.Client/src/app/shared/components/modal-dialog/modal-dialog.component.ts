@@ -7,7 +7,7 @@ import { CdkTrapFocus } from '@angular/cdk/a11y';
     imports: [CdkTrapFocus],
     templateUrl: './modal-dialog.component.html',
     styleUrls: ['./modal-dialog.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     host: {
         '[class.open]': 'open()',
     }

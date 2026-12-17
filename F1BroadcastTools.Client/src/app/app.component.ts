@@ -8,7 +8,7 @@ import { DriverStateService } from './shared/services/states/driver-state.servic
     imports: [RouterOutlet],
     template: '<router-outlet />',
     styleUrl: './app.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [WebSocketService, DriverStateService]
 })
 export class AppComponent {

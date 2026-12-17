@@ -6,7 +6,7 @@ import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/rou
   selector: 'home',
   imports: [RouterLink, RouterOutlet, RouterLinkActive],
   templateUrl: './home.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './home.component.css'
 })
 export class HomeComponent {

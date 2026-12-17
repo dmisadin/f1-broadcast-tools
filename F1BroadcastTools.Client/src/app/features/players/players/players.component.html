@@ -1,17 +1,14 @@
 <h1>Players</h1>
 
-<form [formGroup]="form" (ngSubmit)="onSubmit()" class="add-player-form">
+<form [formRoot]="playerForm" (submit)="onSubmit()" class="add-player-form">
   <!-- Name Field -->
   <div class="field">
     <label for="name">Name:</label>
-    <input id="name" formControlName="name" type="text" />
-    @if (form.get('name')?.invalid && form.get('name')?.touched) {
+    <input id="name" [formField]="playerForm.name" type="text" />
+    @if (playerForm.name().invalid() && playerForm.name().touched()) {
       <div>
-        @if (form.get('name')?.errors?.['required']) {
-          <small>Name is required.</small>
-        }
-        @if (form.get('name')?.errors?.['minlength']) {
-          <small>Minimum 3 characters required.</small>
+        @for (error of playerForm.name().errors(); track error.kind) {
+          <small>{{ error.message }}</small>
         }
       </div>
     }
@@ -20,20 +17,22 @@
   <div class="field">
     <!-- Nationality Dropdown -->
     <label for="nationality">Nationality:</label>
-    <select id="nationality" formControlName="nationality">
+    <select id="nationality" [formField]="playerForm.nationality">
       <option value="" disabled>Select nationality</option>
       @for (nat of nationalities; track nat) {
         <option [value]="nat.value">{{ nat.key }}</option>
       }
     </select>
-    @if (form.get('nationality')?.invalid && form.get('nationality')?.touched) {
-      <div>
-        <small>Nationality is required.</small>
-      </div>
+    @if (playerForm.nationality().invalid() && playerForm.nationality().touched()) {
+      @for (error of playerForm.nationality().errors(); track error.kind) {
+        <div>
+          <small>{{ error.message }}</small>
+        </div>
+      }
     }
   </div>
 
-  <button type="submit" [disabled]="form.invalid">Add Player</button>
+  <button type="submit" [disabled]="playerForm().invalid()">Add Player</button>
 </form>
 
 

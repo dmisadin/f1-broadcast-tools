@@ -9,7 +9,7 @@ import { WebSocketService } from '../../../core/services/websocket.service';
 	imports: [],
 	templateUrl: './session-events.component.html',
 	styleUrl: './session-events.component.css',
-	changeDetection: ChangeDetectionStrategy.Eager,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 	providers: [WebSocketService]
 })
 export class SessionEventsComponent extends WidgetBaseComponent<SessionEvent> implements OnInit, OnDestroy {

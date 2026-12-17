@@ -1,10 +1,11 @@
-@if(columns) {
-    <ng-datatable 
+@let columns = this.columns();
+@if (columns) {
+    <ng-datatable
         [columns]="columns"
-        [rows]="rows"
-        [totalRows]="totalRows"
+        [rows]="rows()"
+        [totalRows]="totalRows()"
         [isServerMode]="true"
-        
+
         (rowClick)="onRowClick($event)"
         (changeServer)="changeServer($event)"
         [sortable]="true"

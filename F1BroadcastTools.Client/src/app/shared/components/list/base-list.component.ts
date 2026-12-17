@@ -3,7 +3,7 @@ import { NavigationService } from "../../../core/services/navigation.service";
 
 @Component({
     template: '',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [NavigationService]
 })
 export abstract class BaseListComponent {

@@ -1,4 +1,5 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { RestService } from '../../core/services/rest.service';
 import { NavigationService } from '../../core/services/navigation.service';
@@ -13,31 +14,26 @@ import { IpcService } from '../../core/services/ipc.service';
     imports: [RouterLink, RouterOutlet, RouterLinkActive],
     templateUrl: './overlay.component.html',
     styleUrl: './overlay.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [NavigationService]
 })
-export class OverlayComponent implements OnInit {
-    overlay?: OverlayDto;
+export class OverlayComponent {
+    private restService = inject(RestService);
+    private navigationService = inject(NavigationService);
+    private ipc = inject(IpcService);
+
+    readonly overlay = toSignal(
+        this.restService.get<OverlayDto>(OverlayEndpoints.get(parseInt(this.navigationService.getId())))
+    );
     WidgetType = WidgetType;
     WidgetDetails = WidgetDetails;
-
-    constructor(private restService: RestService,
-        private navigationService: NavigationService,
-        private ipc: IpcService) { }
-
-    ngOnInit(): void {
-        const overlayId = parseInt(this.navigationService.getId());
-
-        this.restService.get<OverlayDto>(OverlayEndpoints.get(overlayId))
-            .subscribe(result => { this.overlay = result });
-    }
 
     onRowClick(id: number) {
         this.navigationService.navigateToRelative('widget', id.toString());
     }
 
     async openOverlay() {
-        const overlayId = this.overlay?.id;
+        const overlayId = this.overlay()?.id;
         if (!overlayId) return;
         const response = await this.ipc.openOverlay(overlayId);
         console.log(response);

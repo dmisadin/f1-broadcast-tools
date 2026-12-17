@@ -1,19 +1,19 @@
 
-import { Component, ChangeDetectionStrategy } from "@angular/core";
+import { Component, ChangeDetectionStrategy, signal } from "@angular/core";
 import { RouterLink } from "@angular/router";
 
 @Component({
     selector: "sidebar",
     templateUrl: "./sidebar.component.html",
     styleUrl: "./sidebar.component.css",
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [RouterLink]
 })
 export class SidebarComponent {
-    isCollapsed = false;
+    readonly isCollapsed = signal(false);
 
     toggleSidebar() {
-        this.isCollapsed = !this.isCollapsed;
+        this.isCollapsed.update(isCollapsed => !isCollapsed);
     }
 
     menuItems = [

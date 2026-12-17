@@ -4,7 +4,7 @@ import { TeamLogoBase } from '../../../shared/team-logo-base';
 @Component({
   selector: 'racing-bulls-logo',
   imports: [],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './racing-bulls-logo.component.html'
 })
 export class RacingBullsLogoComponent extends TeamLogoBase {
