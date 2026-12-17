@@ -1,6 +1,6 @@
-import { Component, computed, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, computed, signal, ChangeDetectionStrategy, inject } from '@angular/core';
+import { form, FormField, FormRoot, max } from '@angular/forms/signals';
 import { WidgetApiService } from '../../widget-api.service';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DriverStateService } from '../../../../shared/services/states/driver-state.service';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TeamLogoComponent } from "../../../../shared/components/game/team-logo/team-logo.component";
@@ -8,15 +8,30 @@ import { GameYear } from '../../../../shared/models/Enumerations';
 import { SectorTimingComparisonKey, SectorTimingComparisonSettings } from '../sector-timing-comparison.model';
 import { RouterLink } from '@angular/router';
 
+interface SectorTimingComparisonFormModel {
+    vehicleIdx: string | null;
+    comparingVehicleIdx: string | null;
+    lapNumber: number | null;
+}
+
+const emptyModel: SectorTimingComparisonFormModel = { vehicleIdx: null, comparingVehicleIdx: null, lapNumber: null };
+
 @Component({
     selector: 'sector-timing-comparison-form',
-    imports: [FormsModule, NgSelectModule, ReactiveFormsModule, TeamLogoComponent, RouterLink],
+    imports: [FormField, FormRoot, NgSelectModule, TeamLogoComponent, RouterLink],
     templateUrl: './sector-timing-comparison-form.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './sector-timing-comparison-form.component.css'
 })
-export class SectorTimingComparisonFormComponent implements OnInit {
-    form: FormGroup;
+export class SectorTimingComparisonFormComponent {
+    private widgetApi = inject(WidgetApiService);
+    private driverState = inject(DriverStateService);
+
+    private readonly model = signal<SectorTimingComparisonFormModel>(emptyModel);
+    readonly settingsForm = form(this.model, s => {
+        max(s.lapNumber, 255);
+    });
+
     isLoading = signal(false);
     drivers = computed(() => Object.entries(this.driverState.driversSignal()).map(([k, v]) => ({
         id: k,
@@ -24,25 +39,14 @@ export class SectorTimingComparisonFormComponent implements OnInit {
         teamId: v.teamId,
         gameYear: v.teamDetails?.gameYear
     })));
-    selectedVehicleIdx = signal<number | null>(null);
     GameYear = GameYear;
 
-    constructor(private widgetApi: WidgetApiService,
-        private formBuilder: FormBuilder,
-        private driverState: DriverStateService) {
-    }
-
-    ngOnInit(): void {
-        this.form = this.formBuilder.group({
-            vehicleIdx: [null],
-            comparingVehicleIdx: [null],
-            lapNumber: [null, Validators.max(255)]
-        });
+    constructor() {
         this.isLoading.set(true);
         this.widgetApi.getSettings<SectorTimingComparisonSettings | null>(SectorTimingComparisonKey).subscribe(res => {
             this.isLoading.set(false);
             if (!res) return;
-            this.form.patchValue({
+            this.model.set({
                 vehicleIdx: res.vehicleIdx ? `${res.vehicleIdx}` : null,
                 comparingVehicleIdx: res.comparingVehicleIdx ? `${res.comparingVehicleIdx}` : null,
                 lapNumber: res.lapNumber
@@ -51,12 +55,15 @@ export class SectorTimingComparisonFormComponent implements OnInit {
     }
 
     onFormClear() {
-        this.form.setValue({ vehicleIdx: null, comparingVehicleIdx: null, lapNumber: null })
+        this.model.set(emptyModel);
     }
 
     onFormSubmit() {
-        const formValue = this.form.value as SectorTimingComparisonSettings;
-        const body = {
+        if (this.settingsForm().invalid())
+            return;
+
+        const formValue = this.model();
+        const body: SectorTimingComparisonSettings = {
             vehicleIdx: formValue.vehicleIdx ? Number(formValue.vehicleIdx) : null,
             comparingVehicleIdx: formValue.comparingVehicleIdx ? Number(formValue.comparingVehicleIdx) : null,
             lapNumber: formValue.lapNumber

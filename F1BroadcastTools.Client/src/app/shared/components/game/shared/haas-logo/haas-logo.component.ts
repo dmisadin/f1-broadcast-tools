@@ -5,7 +5,7 @@ import { TeamLogoBase } from '../team-logo-base';
   selector: 'haas-logo',
   imports: [],
   templateUrl: './haas-logo.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './haas-logo.component.css'
 })
 export class HaasLogoComponent extends TeamLogoBase {

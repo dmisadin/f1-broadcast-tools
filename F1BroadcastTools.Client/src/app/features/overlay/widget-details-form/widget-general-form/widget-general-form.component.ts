@@ -1,14 +1,14 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { FormField, FormRoot } from '@angular/forms/signals';
 import { SharedFormService } from '../../../../shared/services/shared-form.service';
-import { ReactiveFormsModule } from '@angular/forms';
 
 @Component({
     selector: 'widget-general-form',
-    imports: [ReactiveFormsModule],
+    imports: [FormField, FormRoot],
     templateUrl: './widget-general-form.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './widget-general-form.component.css'
 })
 export class WidgetGeneralFormComponent {
-    constructor(public sharedFormService: SharedFormService) { }
+    readonly form = inject(SharedFormService).form;
 }

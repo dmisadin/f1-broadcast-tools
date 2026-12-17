@@ -10,7 +10,7 @@ import { SessionType } from '../../../shared/models/Enumerations';
     selector: 'weather-forecast',
     imports: [],
     templateUrl: './weather-forecast.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './weather-forecast.component.css'
 })
 export class WeatherForecastComponent extends WidgetBaseComponent<WeatherForecast> implements OnInit {

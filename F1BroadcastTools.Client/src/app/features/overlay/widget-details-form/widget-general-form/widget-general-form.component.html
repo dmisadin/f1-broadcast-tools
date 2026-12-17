@@ -1,13 +1,13 @@
-<form [formGroup]="sharedFormService.form" class="tab-form">
+<form class="tab-form" [formRoot]="form">
     <div class="grid-wrapper">
         <section>
             <label for="positionX">Position X</label>
-            <input type="number" name="positionX" id="positionX" formControlName="positionX">
+            <input type="number" id="positionX" [formField]="form.positionX">
         </section>
 
         <section>
             <label for="positionY">Position Y</label>
-            <input type="number" name="positionY" id="positionY" formControlName="positionY">
+            <input type="number" id="positionY" [formField]="form.positionY">
         </section>
     </div>
 </form>

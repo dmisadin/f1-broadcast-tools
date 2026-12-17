@@ -5,7 +5,7 @@ import { TeamLogoBase } from '../team-logo-base';
   selector: 'alpine-logo',
   imports: [],
   templateUrl: './alpine-logo.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './alpine-logo.component.css'
 })
 export class AlpineLogoComponent extends TeamLogoBase {

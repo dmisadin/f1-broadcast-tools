@@ -7,7 +7,7 @@ import { TyreStintComparisonFormComponent } from "../widgets/tyre-stint-comparis
     selector: 'dashboard',
     imports: [SectorTimingComparisonFormComponent, SpeedTrapLeaderboardFormComponent, TyreStintComparisonFormComponent],
     templateUrl: './dashboard.component.html',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './dashboard.component.css'
 })
 export class DashboardComponent {

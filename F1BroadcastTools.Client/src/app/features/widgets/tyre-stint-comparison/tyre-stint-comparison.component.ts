@@ -9,7 +9,7 @@ import { TeamLogoComponent } from "../../../shared/components/game/team-logo/tea
 	selector: 'tyre-stint-comparison',
 	imports: [TeamLogoComponent],
 	templateUrl: './tyre-stint-comparison.component.html',
-	changeDetection: ChangeDetectionStrategy.Eager,
+	changeDetection: ChangeDetectionStrategy.OnPush,
 	styleUrl: './tyre-stint-comparison.component.css'
 })
 export class TyreStintComparisonComponent extends WidgetBaseComponent<TyreStintComparison> {

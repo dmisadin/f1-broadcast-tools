@@ -5,7 +5,7 @@ import { TeamLogoBase } from '../team-logo-base';
   selector: 'williams-logo',
   imports: [],
   templateUrl: './williams-logo.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './williams-logo.component.css'
 })
 export class WilliamsLogoComponent extends TeamLogoBase {

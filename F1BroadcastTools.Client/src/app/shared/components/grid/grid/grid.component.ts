@@ -1,6 +1,8 @@
-import { Component, Input, OnInit, output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, output, ChangeDetectionStrategy, inject, input, signal, computed } from '@angular/core';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { combineLatest, map, switchMap } from 'rxjs';
 import { RestService } from '../../../../core/services/rest.service';
-import { ChangeForServer, GridColumn } from '../../../../thirdparty/ng-datatable/modals';
+import { ChangeForServer } from '../../../../thirdparty/ng-datatable/modals';
 import { GridRequest, GridResponse, GridStructure } from '../../../models/grid';
 import { Endpoints } from '../../../models/common';
 import { DataTableModule } from '../../../../thirdparty/ng-datatable/ng-datatable.module';
@@ -9,62 +11,54 @@ import { DataTableModule } from '../../../../thirdparty/ng-datatable/ng-datatabl
     selector: 'grid',
     templateUrl: './grid.component.html',
     styleUrl: './grid.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DataTableModule]
 })
-export class GridComponent<TDto> implements OnInit {
-    @Input() endpoints: Endpoints;
+export class GridComponent<TDto> {
+    private restService = inject(RestService);
+
+    endpoints = input.required<Endpoints>();
     rowClick = output<TDto>();
-    columns: GridColumn[];
-    rows: TDto[];
-    totalRows: number;
-    gridRequest: GridRequest;
 
-    constructor(private restService: RestService) {}
+    private readonly gridRequest = signal<GridRequest>({
+        page: 1,
+        pageSize: 25,
+        filters: [],
+        sortBy: "id",
+        sortDirection: "asc",
+        search: ""
+    });
 
-    ngOnInit(): void {
-        this.restService.get<GridStructure>(this.endpoints.getGridStructure)
-                        .subscribe(result => this.columns = result.columns);
+    readonly columns = toSignal(toObservable(this.endpoints).pipe(
+        switchMap(endpoints => this.restService.get<GridStructure>(endpoints.getGridStructure)),
+        map(result => result.columns)
+    ));
 
-        this.gridRequest = {
-            page: 1,
-            pageSize: 25,
-            filters: [],
-            sortBy: "id",
-            sortDirection: "asc",
-            search: ""
-        }              
-        this.updateGridRows();
-    }
+    private readonly gridData = toSignal(
+        combineLatest([toObservable(this.endpoints), toObservable(this.gridRequest)]).pipe(
+            switchMap(([endpoints, request]) => this.restService.post<GridResponse<TDto>>(endpoints.getGridData, request))
+        )
+    );
+
+    readonly rows = computed(() => this.gridData()?.records ?? []);
+    readonly totalRows = computed(() => this.gridData()?.totalRecords ?? 0);
 
     onRowClick(item: TDto) {
         this.rowClick.emit(item);
     }
 
     changeServer(changeData: ChangeForServer) {
-        this.gridRequest = {
+        this.gridRequest.set({
             page: changeData.currentPage,
             pageSize: changeData.pageSize,
-            filters: changeData.columnFilters.map(filter => {
-                return {
-                    filterType: filter.condition,
-                    value: filter.value,
-                    property: filter.field
-                }
-            }),
+            filters: changeData.columnFilters.map(filter => ({
+                filterType: filter.condition,
+                value: filter.value,
+                property: filter.field
+            })),
             sortBy: changeData.sortColumn,
             sortDirection: changeData.sortDirection,
             search: changeData.search,
-        }
-
-        this.updateGridRows();
-    }
-
-    updateGridRows() {
-        this.restService.post<GridResponse<TDto>>(this.endpoints.getGridData, this.gridRequest)
-                        .subscribe(result => {
-                            this.rows = result.records;
-                            this.totalRows = result.totalRecords;
-                        });
+        });
     }
 }

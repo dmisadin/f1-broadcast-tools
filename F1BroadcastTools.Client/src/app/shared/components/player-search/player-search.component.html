@@ -1,10 +1,9 @@
 <ng-select
-    [items]="(players$ | async) ?? []"
+    [items]="players()"
     bindLabel="label"
     bindValue="id"
     placeholder="Search Players..."
     [typeahead]="searchSubject"
     [clearable]="true"
-    [(ngModel)]="selectedId"
-    (ngModelChange)="onPlayerChange($event)">
+    [formField]="selectedPlayer">
 </ng-select>

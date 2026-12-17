@@ -2,21 +2,22 @@ import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/cor
 import { ModalDialogComponent } from "../../../../shared/components/modal-dialog/modal-dialog.component";
 import { NgSelectModule } from "@ng-select/ng-select";
 import { WidgetDto, WidgetType } from '../../../../shared/dtos/widget.dto';
-import { FormsModule } from '@angular/forms';
+import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { BaseFormComponent } from '../../../../shared/components/forms/base-form.component';
 import { NavigationService } from '../../../../core/services/navigation.service';
 import { WidgetEndpoints } from '../../../../shared/constants/apiUrls';
 
 @Component({
     selector: 'widget-form',
-    imports: [FormsModule, ModalDialogComponent, NgSelectModule],
+    imports: [FormField, FormRoot, ModalDialogComponent, NgSelectModule],
     templateUrl: './widget-form.component.html',
     styleUrl: './widget-form.component.css',
-    changeDetection: ChangeDetectionStrategy.Eager,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [NavigationService]
 })
 export class WidgetFormComponent extends BaseFormComponent implements OnInit {
     selectedWidget = signal<{ id: WidgetType, label: string } | null>(null);
+    readonly widgetForm = form(this.selectedWidget);
     currentWidgets = signal<WidgetType[]>([]);
     newWidget = signal<WidgetDto | null>(null);
 

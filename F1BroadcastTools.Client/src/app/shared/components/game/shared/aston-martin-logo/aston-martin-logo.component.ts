@@ -5,7 +5,7 @@ import { TeamLogoBase } from '../team-logo-base';
   selector: 'aston-martin-logo',
   imports: [],
   templateUrl: './aston-martin-logo.component.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './aston-martin-logo.component.css'
 })
 export class AstonMartinLogoComponent extends TeamLogoBase {

@@ -1,6 +1,6 @@
-<nav class="sidebar" [class.collapsed]="isCollapsed">
+<nav class="sidebar" [class.collapsed]="isCollapsed()">
   <button class="toggle-btn" (click)="toggleSidebar()">
-    {{ isCollapsed ? '☰' : '✖' }}
+    {{ isCollapsed() ? '☰' : '✖' }}
   </button>
 
   <ul>
@@ -8,7 +8,7 @@
       <li>
         <a [routerLink]="item.route">
           <span class="icon">{{ item.icon }}</span>
-          @if (!isCollapsed) {
+          @if (!isCollapsed()) {
             <span class="label">{{ item.label }}</span>
           }
         </a>
