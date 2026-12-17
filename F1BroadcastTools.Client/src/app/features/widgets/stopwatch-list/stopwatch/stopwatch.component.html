@@ -95,6 +95,6 @@
             <div class="sector-1" [class]="sector2Class()">S2</div>
             <div class="sector-1" [class]="lapClass()">S3</div>
         </div>
-        <div class="lap-progress" [style.width.%]="lapProgress()"></div>
+        <div class="lap-progress" [style.transform]="'scaleX(' + lapProgress() / 100 + ')'"></div>
     </div>
 </div>

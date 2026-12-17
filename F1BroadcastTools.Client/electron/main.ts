@@ -84,7 +84,7 @@ function createWidgetWindow(widget: any) {
     switch (widget.widgetType) {
         case 2: route = '/widgets/stopwatch'; break;
         case 3: route = '/widgets/minimap'; break;
-        case 4: route = '/widgets/halo-hud'; break;
+        case 4: route = '/widgets/halo-telemetry'; break;
     }
 
     if (isDev) {

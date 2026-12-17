@@ -1,9 +1,7 @@
 <div class="minimap">
     @for (car of cars(); track car.vehicleIdx) {
-    <div class="car"
-        [style.left.%]="car.x"
-        [style.top.%]="car.y"
-        [style.background]="car.teamColor">
+    <div class="car" [style.transform]="'translate(' + car.x + '%, ' + car.y + '%)'">
+        <div class="car-marker" [style.background]="car.teamColor"></div>
     </div>
     }
     <img [src]="trackUrl()" alt="" class="track-image">
