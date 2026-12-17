@@ -1,9 +1,13 @@
 path {
-    transition: all .1s ease;
+    transition-property: stroke, stroke-dashoffset, transform;
+    transition-duration: .1s;
+    transition-timing-function: ease;
 }
 
 text {
-    transition: all .1s ease-out;
+    transition-property: fill, fill-opacity, font-size, transform;
+    transition-duration: .1s;
+    transition-timing-function: ease-out;
 }
 
 .halo-telemetry {
