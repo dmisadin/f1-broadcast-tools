@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from "@angular/core";
-import { CommonModule } from "@angular/common";
+
 import { TeamLogoComponent } from "../../../../shared/components/game/team-logo/team-logo.component";
 import { AdditionalInfo, DriverStatus, GameYear, ResultStatus, Team } from "../../../../shared/models/Enumerations";
 import { TeamDetails } from "../../../../shared/models/team.model";
@@ -9,7 +9,7 @@ import { DriverStateService } from "../../../../shared/services/states/driver-st
     selector: 'driver-timing-details',
     templateUrl: 'driver-timing-details.component.html',
     styleUrl: 'driver-timing-details.component.css',
-    imports: [CommonModule, TeamLogoComponent],
+    imports: [TeamLogoComponent],
     changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class DriverTimingDetailsComponent {

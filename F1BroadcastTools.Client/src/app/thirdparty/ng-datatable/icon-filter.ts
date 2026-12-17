@@ -1,7 +1,8 @@
-import { Component, Input, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, Input, ViewChild, ViewContainerRef, ChangeDetectionStrategy } from '@angular/core';
 @Component({
     standalone: false,
     selector: 'icon-filter',
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <ng-template #template>
             <svg [ngClass]="class" viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round">

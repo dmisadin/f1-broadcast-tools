@@ -1,54 +1,48 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
-import { BehaviorSubject, Subject } from 'rxjs';
-import { debounceTime, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
+import { Component, OnInit, ChangeDetectionStrategy, computed, inject, input, model, output, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { form, FormField } from '@angular/forms/signals';
+import { Subject } from 'rxjs';
+import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs/operators';
+import { NgSelectComponent } from '@ng-select/ng-select';
 import { PlayerService } from '../../services/player.service';
 import { LookupDto } from '../../models/common';
-import { NgSelectComponent } from '@ng-select/ng-select';
-import { FormsModule } from '@angular/forms';
-import { AsyncPipe } from '@angular/common';
 
 @Component({
     selector: 'player-search',
     templateUrl: './player-search.component.html',
-    imports: [NgSelectComponent, FormsModule, AsyncPipe]
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [NgSelectComponent, FormField]
 })
 export class PlayerSearchComponent implements OnInit {
-    players$ = new BehaviorSubject<LookupDto[]>([]);
-    searchSubject = new Subject<string>();
-    selectedPlayer?: LookupDto;
-    allPlayers: LookupDto[] = [];
-    @Input() selectedId?: number;
-    @Input() selectedLabel?: string;
-    @Output() selectedIdChange = new EventEmitter<number>();
-    @Output() onClear = new EventEmitter();
+    private playerService = inject(PlayerService);
 
-    constructor(private playerService: PlayerService) { }
+    selectedId = model<number>();
+    selectedLabel = input<string>();
+    onClear = output<void>();
 
-    ngOnInit(): void {
-        const initialSelected: LookupDto | undefined = this.selectedId && this.selectedLabel
-            ? { id: this.selectedId, label: this.selectedLabel }
-            : undefined;
+    readonly selectedPlayer = form(this.selectedId);
+    readonly searchSubject = new Subject<string>();
 
-        if (initialSelected) {
-            this.players$.next([initialSelected]); // preload it into the list
-        }
-
+    private readonly initialPlayer = signal<LookupDto | null>(null);
+    private readonly searchResults = toSignal(
         this.searchSubject.pipe(
             debounceTime(300),
             distinctUntilChanged(),
-            switchMap(query => this.playerService.searchPlayers(query)),
-            tap(searchResults => {
-                const merged = [...new Map([
-                    ...(initialSelected ? [initialSelected] : []),
-                    ...searchResults
-                ].map(p => [p.id, p])).values()];
+            switchMap(query => this.playerService.searchPlayers(query))
+        ),
+        { initialValue: [] }
+    );
 
-                this.players$.next(merged);
-            })
-        ).subscribe();
-    }
+    readonly players = computed(() => {
+        const initialPlayer = this.initialPlayer();
+        const players = initialPlayer ? [initialPlayer, ...this.searchResults()] : this.searchResults();
+        return [...new Map(players.map(p => [p.id, p])).values()];
+    });
 
-    onPlayerChange(selectedId: number) {
-        this.selectedIdChange.emit(selectedId);
+    ngOnInit(): void {
+        const id = this.selectedId();
+        const label = this.selectedLabel();
+        if (id && label)
+            this.initialPlayer.set({ id, label });
     }
 }

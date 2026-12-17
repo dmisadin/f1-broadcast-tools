@@ -1,16 +1,14 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy, inject } from '@angular/core';
+import { FormRoot } from '@angular/forms/signals';
 import { SharedFormService } from '../../../../shared/services/shared-form.service';
-import { ReactiveFormsModule } from '@angular/forms';
 
 @Component({
     selector: 'widget-specific-form',
-    imports: [ReactiveFormsModule],
+    imports: [FormRoot],
     templateUrl: './widget-specific-form.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './widget-specific-form.component.css'
 })
 export class WidgetSpecificFormComponent {
-
-    constructor(public sharedFormService: SharedFormService) {
-    }
-
+    readonly form = inject(SharedFormService).form;
 }

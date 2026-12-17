@@ -1,16 +1,17 @@
-import { Component, computed, OnInit, signal } from '@angular/core';
+import { Component, computed, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { DriverPreviousLapDetails, PreviousLapSectorComparison, SectorTimingComparisonKey } from './sector-timing-comparison.model';
 import { WidgetBaseComponent } from '../widget-base.component';
 import { WidgetApiService } from '../widget-api.service';
-import { CommonModule } from '@angular/common';
+
 import { TeamLogoComponent } from "../../../shared/components/game/team-logo/team-logo.component";
 import { GameYear } from '../../../shared/models/Enumerations';
 import { mapSectorTimeStatusClass } from '../../../shared/utlity/timing.utility';
 
 @Component({
     selector: 'previous-lap-sector-comparison',
-    imports: [CommonModule, TeamLogoComponent],
+    imports: [TeamLogoComponent],
     templateUrl: './sector-timing-comparison.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './sector-timing-comparison.component.css'
 })
 export class SectorTimingComparisonComponent

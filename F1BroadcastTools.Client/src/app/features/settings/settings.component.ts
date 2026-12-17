@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet } from "@angular/router";
 import { SidebarComponent } from '../../shared/components/sidebar/sidebar.component';
 
@@ -6,6 +6,7 @@ import { SidebarComponent } from '../../shared/components/sidebar/sidebar.compon
     selector: 'settings',
     imports: [RouterOutlet, SidebarComponent],
     templateUrl: './settings.component.html',
+    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './settings.component.css'
 })
 export class SettingsComponent {

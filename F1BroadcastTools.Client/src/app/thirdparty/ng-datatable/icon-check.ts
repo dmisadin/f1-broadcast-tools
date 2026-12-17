@@ -1,7 +1,8 @@
-import { Component, Input, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, Input, ViewChild, ViewContainerRef, ChangeDetectionStrategy } from '@angular/core';
 @Component({
     standalone: false,
     selector: 'icon-check',
+    changeDetection: ChangeDetectionStrategy.Eager,
     template: `
         <ng-template #template>
             <svg [ngClass]="class" version="1.1" viewBox="0 0 17 12">

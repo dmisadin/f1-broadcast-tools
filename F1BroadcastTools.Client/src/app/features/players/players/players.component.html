@@ -1,50 +1,59 @@
 <h1>Players</h1>
 
-<form [formGroup]="form" (ngSubmit)="onSubmit()" class="add-player-form">
-    <!-- Name Field -->
-    <div class="field">
-        <label for="name">Name:</label>
-        <input id="name" formControlName="name" type="text" />
-        <div *ngIf="form.get('name')?.invalid && form.get('name')?.touched">
-            <small *ngIf="form.get('name')?.errors?.['required']">Name is required.</small>
-            <small *ngIf="form.get('name')?.errors?.['minlength']">Minimum 3 characters required.</small>
+<form [formRoot]="playerForm" (submit)="onSubmit()" class="add-player-form">
+  <!-- Name Field -->
+  <div class="field">
+    <label for="name">Name:</label>
+    <input id="name" [formField]="playerForm.name" type="text" />
+    @if (playerForm.name().invalid() && playerForm.name().touched()) {
+      <div>
+        @for (error of playerForm.name().errors(); track error.kind) {
+          <small>{{ error.message }}</small>
+        }
+      </div>
+    }
+  </div>
+
+  <div class="field">
+    <!-- Nationality Dropdown -->
+    <label for="nationality">Nationality:</label>
+    <select id="nationality" [formField]="playerForm.nationality">
+      <option value="" disabled>Select nationality</option>
+      @for (nat of nationalities; track nat) {
+        <option [value]="nat.value">{{ nat.key }}</option>
+      }
+    </select>
+    @if (playerForm.nationality().invalid() && playerForm.nationality().touched()) {
+      @for (error of playerForm.nationality().errors(); track error.kind) {
+        <div>
+          <small>{{ error.message }}</small>
         </div>
-    </div>
-  
-    <div class="field">
-        <!-- Nationality Dropdown -->
-        <label for="nationality">Nationality:</label>
-        <select id="nationality" formControlName="nationality">
-            <option value="" disabled>Select nationality</option>
-            <option *ngFor="let nat of nationalities" [value]="nat.value">{{ nat.key }}</option>
-        </select>
-        <div *ngIf="form.get('nationality')?.invalid && form.get('nationality')?.touched">
-            <small>Nationality is required.</small>
-        </div>
-    </div>
-  
-    <button type="submit" [disabled]="form.invalid">Add Player</button>
+      }
+    }
+  </div>
+
+  <button type="submit" [disabled]="playerForm().invalid()">Add Player</button>
 </form>
-  
+
 
 <grid [endpoints]="playerEndpoints">
 
 </grid>
-<!-- 
+<!--
 <ng-datatable
-    [loading]="loading"
-    [columns]="cols"
-    [rows]="rows"
-    [totalRows]="total_rows"
-    [isServerMode]="true"
-    [pageSize]="params.pagesize"
-    [pageSizeOptions]="[3, 5, 10]"
-    [hasCheckbox]="true"
-    [sortable]="true"
-    [sortColumn]="params.sort_column"
-    [sortDirection]="params.sort_direction"
-    [columnFilter]="true"
-    [search]="params.search"
-    (changeServer)="changeServer($event)">
+  [loading]="loading"
+  [columns]="cols"
+  [rows]="rows"
+  [totalRows]="total_rows"
+  [isServerMode]="true"
+  [pageSize]="params.pagesize"
+  [pageSizeOptions]="[3, 5, 10]"
+  [hasCheckbox]="true"
+  [sortable]="true"
+  [sortColumn]="params.sort_column"
+  [sortDirection]="params.sort_direction"
+  [columnFilter]="true"
+  [search]="params.search"
+  (changeServer)="changeServer($event)">
 </ng-datatable>
- -->
+-->

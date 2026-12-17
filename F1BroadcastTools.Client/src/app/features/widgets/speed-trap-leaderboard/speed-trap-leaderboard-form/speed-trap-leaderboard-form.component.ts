@@ -1,22 +1,28 @@
-import { Component, computed, OnInit, signal } from '@angular/core';
-import { FormBuilder, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { Component, computed, signal, ChangeDetectionStrategy, inject } from '@angular/core';
+import { form, FormField, FormRoot } from '@angular/forms/signals';
 import { GameYear } from '../../../../shared/models/Enumerations';
 import { DriverStateService } from '../../../../shared/services/states/driver-state.service';
 import { SpeedTrapLeaderboardKey, SpeedTrapLeaderboardSettings } from '../speed-trap-leaderboard.model';
 import { WidgetApiService } from '../../widget-api.service';
 import { NgSelectComponent } from '@ng-select/ng-select';
-import { CommonModule } from '@angular/common';
+
 import { LookupDto } from '../../../../shared/models/common';
 import { RouterLink } from "@angular/router";
 
 @Component({
 	selector: 'speed-trap-leaderboard-form',
-	imports: [CommonModule, ReactiveFormsModule, NgSelectComponent, RouterLink],
+	imports: [FormField, FormRoot, NgSelectComponent, RouterLink],
 	templateUrl: './speed-trap-leaderboard-form.component.html',
+	changeDetection: ChangeDetectionStrategy.OnPush,
 	styleUrl: './speed-trap-leaderboard-form.component.css'
 })
-export class SpeedTrapLeaderboardFormComponent implements OnInit {
-	form: FormGroup;
+export class SpeedTrapLeaderboardFormComponent {
+	private widgetApi = inject(WidgetApiService);
+	private driverState = inject(DriverStateService);
+
+	private readonly model = signal<{ selectedVehicles: LookupDto[] }>({ selectedVehicles: [] });
+	readonly settingsForm = form(this.model);
+
 	isLoading = signal(false);
 	drivers = computed(() => Object.entries(this.driverState.driversSignal()).map(([k, v]) => ({
 		id: k,
@@ -25,17 +31,8 @@ export class SpeedTrapLeaderboardFormComponent implements OnInit {
 		gameYear: v.teamDetails?.gameYear
 	})));
 	GameYear = GameYear;
-	constructor(
-		private widgetApi: WidgetApiService,
-		private formBuilder: FormBuilder,
-		private driverState: DriverStateService
-	) {	}
 
-	ngOnInit(): void {
-		this.form = this.formBuilder.group({
-			selectedVehicles: new FormControl<LookupDto[]>([], { nonNullable: true })
-		});
-
+	constructor() {
 		this.isLoading.set(true);
 		this.widgetApi.getSettings<SpeedTrapLeaderboardSettings | null>(SpeedTrapLeaderboardKey)
 			.subscribe({
@@ -48,7 +45,7 @@ export class SpeedTrapLeaderboardFormComponent implements OnInit {
 							label: this.drivers().find(d => Number(d.id) == idx)?.label || ""
 						}));
 
-					this.form.setValue({ selectedVehicles: selectedLookups });
+					this.model.set({ selectedVehicles: selectedLookups });
 				},
 				error: () => this.isLoading.set(false),
 				complete: () => this.isLoading.set(false)
@@ -56,7 +53,7 @@ export class SpeedTrapLeaderboardFormComponent implements OnInit {
 	}
 
 	onFormSubmit() {
-		const selectedVehicles = this.form.value.selectedVehicles.map((lookup: LookupDto) => Number(lookup.id));
+		const selectedVehicles = this.model().selectedVehicles.map(lookup => Number(lookup.id));
 
 		this.isLoading.set(true);
 		this.widgetApi.updateSettings<SpeedTrapLeaderboardSettings>(SpeedTrapLeaderboardKey, { selectedVehicles: selectedVehicles }).subscribe(() => {
@@ -65,6 +62,6 @@ export class SpeedTrapLeaderboardFormComponent implements OnInit {
 	}
 
 	onFormClear() {
-		this.form.setValue({ selectedVehicles: [] });
+		this.model.set({ selectedVehicles: [] });
 	}
 }

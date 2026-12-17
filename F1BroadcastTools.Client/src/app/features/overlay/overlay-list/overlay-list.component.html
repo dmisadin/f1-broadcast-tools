@@ -4,7 +4,7 @@
         <i class="fbt-icons-plus"></i>
         <span> Add new overlay </span>
     </div>
-    @for (overlay of overlays; track overlay.id) {
+    @for (overlay of overlays(); track overlay.id) {
     <div class="menu-item" (click)="onRowClick(overlay.id)">
         <span>{{ overlay.title }}</span>
     </div>

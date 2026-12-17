@@ -31,8 +31,8 @@
             <span>{{ position() }}</span>
         </div>
         <div class="team">
-            <team-logo [team]="driver?.teamId" 
-                    [color]="driver?.teamDetails?.primaryColor"
+            <team-logo [team]="$safeNavigationMigration(driver?.teamId)" 
+                    [color]="$safeNavigationMigration(driver?.teamDetails?.primaryColor)"
                     [game]="gameYear() ?? GameYear.F125">
             </team-logo>
         </div>
