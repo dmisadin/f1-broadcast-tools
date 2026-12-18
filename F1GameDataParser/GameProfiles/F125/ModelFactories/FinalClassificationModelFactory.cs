@@ -21,6 +21,7 @@ namespace F1GameDataParser.GameProfiles.F125.ModelFactories
                         Points = result.points,
                         NumPitStops = result.numPitStops,
                         ResultStatus = result.resultStatus,
+                        ResultReason = result.resultReason,
                         BestLapTimeInMS = result.bestLapTimeInMS,
                         TotalRaceTime = result.totalRaceTime,
                         PenaltiesTime = result.penaltiesTime,
