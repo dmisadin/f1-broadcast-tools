@@ -1,20 +1,15 @@
 ﻿using Microsoft.Extensions.DependencyInjection;
-using RacingBroadcastTools.Application.Common.Mapping;
+using RacingBroadcastTools.Application.Common.Mappers;
 using RacingBroadcastTools.Application.DriverOverrides;
 using RacingBroadcastTools.Application.Drivers;
-using RacingBroadcastTools.Application.Overlays.Dtos;
-using RacingBroadcastTools.Application.Overlays.Mappers;
+using RacingBroadcastTools.Application.Overlays;
 using RacingBroadcastTools.Application.Players;
-using RacingBroadcastTools.Application.Players.Dtos;
-using RacingBroadcastTools.Application.Players.Mappers;
 using RacingBroadcastTools.Application.SessionResults;
 using RacingBroadcastTools.Application.State;
 using RacingBroadcastTools.Application.State.ComputedStates;
 using RacingBroadcastTools.Application.Timing;
 using RacingBroadcastTools.Application.Widgets;
 using RacingBroadcastTools.Application.Widgets.SessionEvents;
-using RacingBroadcastTools.Domain.Overlays;
-using RacingBroadcastTools.Domain.Players;
 using RacingBroadcastTools.Domain.Telemetry.CarDamage;
 using RacingBroadcastTools.Domain.Telemetry.CarStatus;
 using RacingBroadcastTools.Domain.Telemetry.CarTelemetry;
@@ -52,15 +47,41 @@ public static class ApplicationServiceRegistration
 
         services.AddTransient<IDriverDetailService, DriverDetailService>();
         services.AddTransient<IDriverOverrideService, DriverOverrideService>();
-        services.AddScoped<IPlayerService, PlayerService>();
         services.AddTransient<ISessionEventService, SessionEventService>();
 
-        services.AddSingleton<IDtoFactory<Overlay, OverlayDto>, OverlayDtoFactory>();
-        services.AddSingleton<IDtoFactory<Widget, WidgetDto>, WidgetDtoFactory>();
-        services.AddSingleton<IDtoFactory<Player, PlayerDto>, PlayerDtoFactory>();
+        services.AddScoped<IPlayerService, PlayerService>();
+        services.AddScoped<IOverlayService, OverlayService>();
+        services.AddScoped<IWidgetService, WidgetService>();
+
+        services.AddDtoMappers();
 
         services.AddWidgets();
         services.AddSessionResults();
+
+        return services;
+    }
+
+    private static IServiceCollection AddDtoMappers(this IServiceCollection services)
+    {
+        var mapperInterface = typeof(IDtoMapper<,>);
+
+        var mapperTypes = typeof(ApplicationServiceRegistration).Assembly
+            .GetTypes()
+            .Where(type => type is { IsClass: true, IsAbstract: false })
+            .Select(type => new
+            {
+                Implementation = type,
+                Service = type.GetInterfaces()
+                    .SingleOrDefault(i =>
+                        i.IsGenericType &&
+                        i.GetGenericTypeDefinition() == mapperInterface)
+            })
+            .Where(x => x.Service is not null);
+
+        foreach (var mapper in mapperTypes)
+        {
+            services.AddSingleton(mapper.Service!, mapper.Implementation);
+        }
 
         return services;
     }

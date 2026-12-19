@@ -22,9 +22,9 @@ namespace RacingBroadcastTools.Api.Controllers.DriverOverrides
         }
 
         [HttpPost("update")]
-        public async Task Update([FromBody] List<DriverOverrideDto> driverOverrides)
+        public async Task Update([FromBody] List<DriverOverrideDto> driverOverrides, CancellationToken ct)
         {
-            await this.driverOverrideService.UpdateOverrides(driverOverrides);
+            await this.driverOverrideService.UpdateOverrides(driverOverrides, ct);
         }
     }
 }
