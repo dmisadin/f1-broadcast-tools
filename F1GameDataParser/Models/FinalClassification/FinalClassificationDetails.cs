@@ -10,6 +10,7 @@ namespace F1GameDataParser.Models.FinalClassification
         public byte Points { get; set; }
         public byte NumPitStops { get; set; }
         public ResultStatus ResultStatus { get; set; }
+        public ResultReason? ResultReason { get; set; }
         public uint BestLapTimeInMS { get; set; }
         public double TotalRaceTime { get; set; } // Total race time in seconds without penalties
         public byte PenaltiesTime { get; set; } // Total penalties accumulated in seconds
