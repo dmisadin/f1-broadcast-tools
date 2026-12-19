@@ -3,6 +3,7 @@ using RacingBroadcastTools.Application.Common.Mappers;
 using RacingBroadcastTools.Application.Overlays.Dtos;
 using RacingBroadcastTools.Application.Overlays.Persistence;
 using RacingBroadcastTools.Domain.Overlays;
+using RacingBroadcastTools.Infrastructure.Extensions;
 
 namespace RacingBroadcastTools.Infrastructure.Persistence.Overlays;
 
@@ -32,8 +33,9 @@ internal class OverlayCommands : IOverlayCommands
     public async Task<OverlayDto?> UpdateAsync(int id, OverlayDto dto, CancellationToken ct)
     {
         var overlay = await context.Overlays
-                                   .Include(o => o.Widgets)
-                                   .SingleOrDefaultAsync(o => o.Id == id, ct);
+            .TagWithSource(nameof(OverlayCommands), nameof(UpdateAsync), "overlay")
+            .Include(o => o.Widgets)
+            .SingleOrDefaultAsync(o => o.Id == id, ct);
 
         if (overlay is null)
             return null;
