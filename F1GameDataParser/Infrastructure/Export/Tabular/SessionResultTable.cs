@@ -1,4 +1,3 @@
-using F1GameDataParser.Enums;
 using F1GameDataParser.Models;
 using F1GameDataParser.SessionResults.Models;
 using F1GameDataParser.Utility;
@@ -34,25 +33,13 @@ public static class SessionResultTable
 
     private static IEnumerable<SessionResultColumn> CreateTyreStintColumns(int stintIndex) =>
     [
-        TyreStintColumn(stintIndex, "Compound", stint => GetCompoundLetter(stint.VisualCompound)),
+        TyreStintColumn(stintIndex, "Compound", stint => stint.VisualCompound.GetShortLabel().ToLowerInvariant()),
         TyreStintColumn(stintIndex, "End Lap", stint => stint.EndLap.ToString())
     ];
 
     private static SessionResultColumn TyreStintColumn(int stintIndex, string header, Func<SessionResultTyreStint, string> getValue) =>
         new($"Stint {stintIndex + 1} {header}", (_, entry) =>
             stintIndex < entry.TyreStints.Count ? getValue(entry.TyreStints[stintIndex]) : string.Empty);
-
-    private static string GetCompoundLetter(TyreCompoundVisual compound) => compound switch
-    {
-        TyreCompoundVisual.F2_SuperSoft => "ss",
-        TyreCompoundVisual.Soft or TyreCompoundVisual.F2_Soft => "s",
-        TyreCompoundVisual.Medium or TyreCompoundVisual.F2_Medium => "m",
-        TyreCompoundVisual.Hard or TyreCompoundVisual.F2_Hard => "h",
-        TyreCompoundVisual.Inter => "i",
-        TyreCompoundVisual.Wet or TyreCompoundVisual.F2_Wet or TyreCompoundVisual.F1Classic_Wet => "w",
-        TyreCompoundVisual.F1Classic_Dry => "d",
-        _ => compound.ToString()
-    };
 
     private static string FormatRaceTime(long milliseconds)
     {

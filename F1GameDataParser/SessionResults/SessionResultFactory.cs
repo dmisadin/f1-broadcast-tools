@@ -13,14 +13,17 @@ public class SessionResultFactory
 {
     private readonly SessionState sessionState;
     private readonly ParticipantsState participantsState;
+    private readonly SessionHistoryState sessionHistoryState;
     private readonly DriverDetailService driverDetailService;
 
     public SessionResultFactory(SessionState sessionState,
                                 ParticipantsState participantsState,
+                                SessionHistoryState sessionHistoryState,
                                 DriverDetailService driverDetailService)
     {
         this.sessionState = sessionState;
         this.participantsState = participantsState;
+        this.sessionHistoryState = sessionHistoryState;
         this.driverDetailService = driverDetailService;
     }
 
@@ -66,6 +69,7 @@ public class SessionResultFactory
                                            GameYear gameYear)
     {
         var team = participant?.TeamId ?? Team.Undefined;
+        var tyreStints = CreateTyreStints(details);
 
         return new SessionResultEntry
         {
@@ -80,13 +84,30 @@ public class SessionResultFactory
             ResultStatus = details.ResultStatus,
             ResultReason = details.ResultReason,
             BestLapTimeInMS = details.BestLapTimeInMS,
+            BestLapTyre = GetBestLapTyre(vehicleIdx, details.BestLapTimeInMS, tyreStints),
             RaceTimeInMS = (long)Math.Round(details.TotalRaceTime * 1000),
             PenaltiesTime = details.PenaltiesTime,
             NumPenalties = details.NumPenalties,
             NumPitStops = details.NumPitStops,
             Points = details.Points,
-            TyreStints = CreateTyreStints(details)
+            TyreStints = tyreStints
         };
+    }
+
+    private TyreCompoundVisual? GetBestLapTyre(int vehicleIdx, uint bestLapTimeInMS, List<SessionResultTyreStint> tyreStints)
+    {
+        var sessionHistory = sessionHistoryState.GetModel(vehicleIdx);
+
+        if (sessionHistory is null || bestLapTimeInMS == 0)
+            return null;
+
+        int bestLapNum = sessionHistory.BestLapTimeLapNum;
+        var bestLap = sessionHistory.LapHistoryDetails?.ElementAtOrDefault(bestLapNum - 1);
+
+        if (bestLap?.LapTimeInMS != bestLapTimeInMS)
+            return null;
+
+        return tyreStints.FirstOrDefault(stint => stint.EndLap >= bestLapNum)?.VisualCompound;
     }
 
     private static List<SessionResultTyreStint> CreateTyreStints(FinalClassificationDetails details)
