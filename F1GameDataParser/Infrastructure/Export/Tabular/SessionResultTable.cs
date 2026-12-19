@@ -1,3 +1,5 @@
+using F1GameDataParser.Enums;
+using F1GameDataParser.Models;
 using F1GameDataParser.SessionResults.Models;
 using F1GameDataParser.Utility;
 using System.Globalization;
@@ -24,11 +26,33 @@ public static class SessionResultTable
         new("Pit Stops", (_, entry) => entry.NumPitStops.ToString()),
         new("Penalties", (_, entry) => entry.NumPenalties.ToString()),
         new("Penalty Time (s)", (_, entry) => entry.PenaltiesTime.ToString()),
-        new("Tyre Stints", (_, entry) => FormatTyreStints(entry.TyreStints)),
         new("Status", (_, entry) => entry.ResultStatus.GetShortLabel()),
         new("Reason", (_, entry) => entry.ResultReason?.GetLabel() ?? string.Empty),
-        new("Points", (_, entry) => entry.Points.ToString())
+        new("Points", (_, entry) => entry.Points.ToString()),
+        ..Enumerable.Range(0, Sizes.MaxTyreStints).SelectMany(CreateTyreStintColumns)
     ];
+
+    private static IEnumerable<SessionResultColumn> CreateTyreStintColumns(int stintIndex) =>
+    [
+        TyreStintColumn(stintIndex, "Compound", stint => GetCompoundLetter(stint.VisualCompound)),
+        TyreStintColumn(stintIndex, "End Lap", stint => stint.EndLap.ToString())
+    ];
+
+    private static SessionResultColumn TyreStintColumn(int stintIndex, string header, Func<SessionResultTyreStint, string> getValue) =>
+        new($"Stint {stintIndex + 1} {header}", (_, entry) =>
+            stintIndex < entry.TyreStints.Count ? getValue(entry.TyreStints[stintIndex]) : string.Empty);
+
+    private static string GetCompoundLetter(TyreCompoundVisual compound) => compound switch
+    {
+        TyreCompoundVisual.F2_SuperSoft => "ss",
+        TyreCompoundVisual.Soft or TyreCompoundVisual.F2_Soft => "s",
+        TyreCompoundVisual.Medium or TyreCompoundVisual.F2_Medium => "m",
+        TyreCompoundVisual.Hard or TyreCompoundVisual.F2_Hard => "h",
+        TyreCompoundVisual.Inter => "i",
+        TyreCompoundVisual.Wet or TyreCompoundVisual.F2_Wet or TyreCompoundVisual.F1Classic_Wet => "w",
+        TyreCompoundVisual.F1Classic_Dry => "d",
+        _ => compound.ToString()
+    };
 
     private static string FormatRaceTime(long milliseconds)
     {
@@ -45,19 +69,5 @@ public static class SessionResultTable
             return entry.LapsBehindLeader == 1 ? "+1 Lap" : $"+{entry.LapsBehindLeader} Laps";
 
         return TimeUtility.MillisecondsToDifference(entry.GapToLeaderInMS) ?? string.Empty;
-    }
-
-    private static string FormatTyreStints(IReadOnlyList<SessionResultTyreStint> tyreStints)
-    {
-        var stints = new List<string>(tyreStints.Count);
-        int startLap = 1;
-
-        foreach (var stint in tyreStints)
-        {
-            stints.Add($"{stint.VisualCompound} ({startLap}-{stint.EndLap})");
-            startLap = stint.EndLap + 1;
-        }
-
-        return string.Join(", ", stints);
     }
 }
