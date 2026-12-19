@@ -7,5 +7,5 @@ public interface IDriverOverrideService
 {
     List<DriverOverrideDto> GetAll();
     DriverBasicDetails? GetDriverBasicDetails(int vehicleIdx);
-    Task UpdateOverrides(List<DriverOverrideDto> drivers);
+    Task UpdateOverrides(List<DriverOverrideDto> drivers, CancellationToken ct);
 }

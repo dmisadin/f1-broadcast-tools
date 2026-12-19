@@ -1,7 +1,7 @@
 ﻿using RacingBroadcastTools.Application.DriverOverrides.Dtos;
 using RacingBroadcastTools.Application.Drivers;
 using RacingBroadcastTools.Application.Drivers.Models;
-using RacingBroadcastTools.Application.Players;
+using RacingBroadcastTools.Application.Players.Persistence;
 using RacingBroadcastTools.Application.State;
 using RacingBroadcastTools.Domain.DriverOverrides;
 using RacingBroadcastTools.Domain.Teams;
@@ -85,14 +85,14 @@ namespace RacingBroadcastTools.Application.DriverOverrides
             };
         }
 
-        public async Task UpdateOverrides(List<DriverOverrideDto> drivers)
+        public async Task UpdateOverrides(List<DriverOverrideDto> drivers, CancellationToken ct)
         {
 
             var playerIds = drivers.Where(d => d.PlayerId.HasValue)
                                     .Select(d => d.PlayerId!.Value)
                                     .ToList();
 
-            var players = await playerQueries.GetByIdsAsync(playerIds);
+            var players = await playerQueries.GetByIdsAsync(playerIds, ct);
 
             var driverOverrides = players.Select((p, index) => new DriverOverride
             {

@@ -1,20 +1,52 @@
 using Microsoft.EntityFrameworkCore;
 using RacingBroadcastTools.Application.Common.Dtos;
-using RacingBroadcastTools.Application.Players;
+using RacingBroadcastTools.Application.Common.Grid;
+using RacingBroadcastTools.Application.Common.Mappers;
+using RacingBroadcastTools.Application.Players.Dtos;
+using RacingBroadcastTools.Application.Players.Persistence;
 using RacingBroadcastTools.Domain.Players;
 
 namespace RacingBroadcastTools.Infrastructure.Persistence.Players;
 
-public class PlayerQueries : IPlayerQueries
+internal class PlayerQueries : IPlayerQueries
 {
     private readonly AppDbContext context;
+    private readonly IDtoMapper<Player, PlayerDto> mapper;
 
-    public PlayerQueries(AppDbContext context)
+    public PlayerQueries(AppDbContext context, IDtoMapper<Player, PlayerDto> mapper)
     {
         this.context = context;
+        this.mapper = mapper;
     }
 
-    public async Task<List<LookupDto>> SearchAsync(string name, int limit)
+    public async Task<PlayerDto?> GetByIdAsync(int id, CancellationToken ct)
+    {
+        return await context.Players
+                            .Where(p => p.Id == id)
+                            .Select(mapper.ToDtoExpression())
+                            .SingleOrDefaultAsync(ct);
+    }
+
+    public async Task<GridResponse<PlayerDto>> GetPagedAsync(int page, int pageSize, CancellationToken ct)
+    {
+        var query = context.Players
+                           .OrderBy(p => p.Id)
+                           .Select(mapper.ToDtoExpression());
+
+        var totalRecords = await query.CountAsync(ct);
+
+        var records = await query.Skip((page - 1) * pageSize)
+                                 .Take(pageSize)
+                                 .ToListAsync(ct);
+
+        return new GridResponse<PlayerDto>
+        {
+            Records = records,
+            TotalRecords = totalRecords
+        };
+    }
+
+    public async Task<List<LookupDto>> SearchAsync(string name, int limit, CancellationToken ct)
     {
         return await context.Players
                             .Where(p => p.Name.ToLower().Contains(name.ToLower()))
@@ -24,13 +56,13 @@ public class PlayerQueries : IPlayerQueries
                                 Label = p.Name
                             })
                             .Take(limit)
-                            .ToListAsync();
+                            .ToListAsync(ct);
     }
 
-    public async Task<Dictionary<int, Player>> GetByIdsAsync(IEnumerable<int> ids)
+    public async Task<Dictionary<int, Player>> GetByIdsAsync(IEnumerable<int> ids, CancellationToken ct)
     {
         return await context.Players
                             .Where(p => ids.Contains(p.Id))
-                            .ToDictionaryAsync(p => p.Id);
+                            .ToDictionaryAsync(p => p.Id, ct);
     }
 }
