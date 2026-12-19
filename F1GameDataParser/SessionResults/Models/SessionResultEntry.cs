@@ -15,6 +15,7 @@ public sealed record SessionResultEntry
     public ResultStatus ResultStatus { get; init; }
     public ResultReason? ResultReason { get; init; }
     public uint BestLapTimeInMS { get; init; }
+    public TyreCompoundVisual? BestLapTyre { get; init; }
     public long RaceTimeInMS { get; init; }
     public byte PenaltiesTime { get; init; }
     public byte NumPenalties { get; init; }
