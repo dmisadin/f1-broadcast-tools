@@ -6,7 +6,9 @@ using F1GameDataParser.GameProfiles.F123.Handlers;
 using F1GameDataParser.GameProfiles.F125;
 using F1GameDataParser.GameProfiles.F125.Handlers;
 using F1GameDataParser.GameProfiles.F1Common;
+using F1GameDataParser.Infrastructure;
 using F1GameDataParser.Services;
+using F1GameDataParser.SessionResults;
 using F1GameDataParser.Services.GameSwitch;
 using F1GameDataParser.Startup;
 using F1GameDataParser.State;
@@ -68,6 +70,8 @@ builder.Services.AddScoped(typeof(IRepository<>), typeof(GenericRepository<>));
 builder.Services.AddScoped(typeof(PlayerService));
 
 builder.Services.AddSharedServices();
+builder.Services.AddSessionResults();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 await DataAccess.InitializeAndMigrateDatabase();
 
