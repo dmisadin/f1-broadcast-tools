@@ -3,6 +3,7 @@ using RacingBroadcastTools.Application.Common.Mappers;
 using RacingBroadcastTools.Application.Players.Dtos;
 using RacingBroadcastTools.Application.Players.Persistence;
 using RacingBroadcastTools.Domain.Players;
+using RacingBroadcastTools.Infrastructure.Extensions;
 
 namespace RacingBroadcastTools.Infrastructure.Persistence.Players;
 
@@ -31,7 +32,9 @@ internal class PlayerCommands : IPlayerCommands
 
     public async Task<PlayerDto?> UpdateAsync(int id, PlayerDto dto, CancellationToken ct)
     {
-        var player = await context.Players.SingleOrDefaultAsync(p => p.Id == id, ct);
+        var player = await context.Players
+            .TagWithSource(nameof(PlayerCommands), nameof(UpdateAsync), "player")
+            .SingleOrDefaultAsync(p => p.Id == id, ct);
 
         if (player is null)
             return null;

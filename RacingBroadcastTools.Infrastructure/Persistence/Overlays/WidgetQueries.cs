@@ -3,6 +3,7 @@ using RacingBroadcastTools.Application.Common.Mappers;
 using RacingBroadcastTools.Application.Overlays.Dtos;
 using RacingBroadcastTools.Application.Overlays.Persistence;
 using RacingBroadcastTools.Domain.Overlays;
+using RacingBroadcastTools.Infrastructure.Extensions;
 
 namespace RacingBroadcastTools.Infrastructure.Persistence.Overlays;
 
@@ -20,8 +21,9 @@ internal class WidgetQueries : IWidgetQueries
     public async Task<WidgetDto?> GetByIdAsync(int id, CancellationToken ct)
     {
         return await context.Widgets
-                            .Where(w => w.Id == id)
-                            .Select(mapper.ToDtoExpression())
-                            .SingleOrDefaultAsync(ct);
+            .TagWithSource(nameof(WidgetQueries), nameof(GetByIdAsync))
+            .Where(w => w.Id == id)
+            .Select(mapper.ToDtoExpression())
+            .SingleOrDefaultAsync(ct);
     }
 }

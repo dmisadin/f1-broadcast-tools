@@ -3,6 +3,7 @@ using RacingBroadcastTools.Application.Common.Mappers;
 using RacingBroadcastTools.Application.Overlays.Dtos;
 using RacingBroadcastTools.Application.Overlays.Persistence;
 using RacingBroadcastTools.Domain.Overlays;
+using RacingBroadcastTools.Infrastructure.Extensions;
 
 namespace RacingBroadcastTools.Infrastructure.Persistence.Overlays;
 
@@ -31,7 +32,9 @@ internal class WidgetCommands : IWidgetCommands
 
     public async Task<WidgetDto?> UpdateAsync(int id, WidgetDto dto, CancellationToken ct)
     {
-        var widget = await context.Widgets.SingleOrDefaultAsync(w => w.Id == id, ct);
+        var widget = await context.Widgets
+            .TagWithSource(nameof(WidgetCommands), nameof(UpdateAsync), "widget")
+            .SingleOrDefaultAsync(w => w.Id == id, ct);
 
         if (widget is null)
             return null;
@@ -48,6 +51,7 @@ internal class WidgetCommands : IWidgetCommands
         var ids = dtos.Select(d => d.Id).ToList();
 
         var widgets = await context.Widgets
+                                   .TagWithSource(nameof(WidgetCommands), nameof(UpdateManyAsync), "widgets")
                                    .Where(w => ids.Contains(w.Id))
                                    .ToDictionaryAsync(w => w.Id, ct);
 
