@@ -1,4 +1,5 @@
-﻿using RacingBroadcastTools.Domain.Telemetry.Motion;
+﻿using Microsoft.Extensions.Logging;
+using RacingBroadcastTools.Domain.Telemetry.Motion;
 
 namespace RacingBroadcastTools.Application.State
 {
@@ -8,6 +9,13 @@ namespace RacingBroadcastTools.Application.State
         public float MaxX { get; private set; } = float.MinValue;
         public float MinZ { get; private set; } = float.MaxValue;
         public float MaxZ { get; private set; } = float.MinValue;
+
+        private readonly ILogger<MotionState> logger;
+
+        public MotionState(ILogger<MotionState> logger)
+        {
+            this.logger = logger;
+        }
 
         /*
         public override void Update(IEnumerable<CarMotionDetails> newState)
@@ -31,7 +39,7 @@ namespace RacingBroadcastTools.Application.State
                 if (car.WorldPositionZ < MinZ) MinZ = car.WorldPositionZ;
                 if (car.WorldPositionZ > MaxZ) MaxZ = car.WorldPositionZ;
             }
-            Console.WriteLine($"Bounds so far: X({MinX}, {MaxX}), Z({MinZ}, {MaxZ})");
+            logger.LogDebug("Track bounds so far: X({MinX}, {MaxX}), Z({MinZ}, {MaxZ})", MinX, MaxX, MinZ, MaxZ);
         }
     }
 }

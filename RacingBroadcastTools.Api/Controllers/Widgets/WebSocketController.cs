@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using RacingBroadcastTools.Api.WebSockets;
 using RacingBroadcastTools.Application.Widgets;
 using RacingBroadcastTools.Application.Widgets.SessionEvents;
@@ -11,10 +12,13 @@ namespace RacingBroadcastTools.Api.Controllers.Widgets;
 public class WebSocketController : ControllerBase
 {
     private readonly WebSocketConnectionManager webSocketConnectionManager;
+    private readonly ILogger<WebSocketController> logger;
 
-    public WebSocketController(WebSocketConnectionManager webSocketConnectionManager)
+    public WebSocketController(WebSocketConnectionManager webSocketConnectionManager,
+                               ILogger<WebSocketController> logger)
     {
         this.webSocketConnectionManager = webSocketConnectionManager;
+        this.logger = logger;
     }
 
     [HttpGet("{key}")]
@@ -46,7 +50,7 @@ public class WebSocketController : ControllerBase
 
         webSocketConnectionManager.AddConnection(widgetType, connection);
         var sending = connection.RunSendLoopAsync(sendCancellation.Token);
-        Console.WriteLine($"[WebSocket] {widgetType} connected");
+        logger.LogInformation("Widget {Widget} connected", widgetType);
 
         var buffer = new byte[512];
         try
@@ -76,7 +80,7 @@ public class WebSocketController : ControllerBase
                 await socket.CloseAsync(WebSocketCloseStatus.NormalClosure, "Closing", CancellationToken.None);
             }
             catch { }
-            Console.WriteLine($"[WebSocket] {widgetType} disconnected");
+            logger.LogInformation("Widget {Widget} disconnected", widgetType);
         }
     }
 }

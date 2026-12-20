@@ -1,4 +1,5 @@
-﻿using RacingBroadcastTools.Domain.Enums;
+﻿using Microsoft.Extensions.Logging;
+using RacingBroadcastTools.Domain.Enums;
 using RacingBroadcastTools.Telemetry.F1.Common;
 using RacingBroadcastTools.Telemetry.F1.Common.Packets;
 using RacingBroadcastTools.Telemetry.F1.F125.Handlers;
@@ -41,8 +42,9 @@ namespace RacingBroadcastTools.Telemetry.F1.F125
                                     FinalClassificationHandler finalClassificationHandler,
                                     CarDamageHandler carDamageHandler,
                                     LobbyInfoHandler lobbyInfoHandler,
-                                    SessionHistoryHandler sessionHistoryHandler)
-            : base(20777)
+                                    SessionHistoryHandler sessionHistoryHandler,
+                                    ILogger<F125TelemetryClient> logger)
+            : base(20777, PacketFormat.F125, logger)
         {
             _motionHandler = motionHandler;
             _sessionHandler = sessionHandler;
@@ -55,14 +57,12 @@ namespace RacingBroadcastTools.Telemetry.F1.F125
             _carDamageHandler = carDamageHandler;
             _lobbyInfoHandler = lobbyInfoHandler;
             _sessionHistoryHandler = sessionHistoryHandler;
-
-            Console.WriteLine("Listening for F1 25...");
         }
 
         protected override bool ShouldProcessPacket(PacketHeader header, out PacketType packetId)
         {
             packetId = header.packetId;
-            return true;
+            return header.packetFormat == PacketFormat;
         }
 
         protected override void ParseAndDispatchPacket(byte[] data, PacketType packetId)

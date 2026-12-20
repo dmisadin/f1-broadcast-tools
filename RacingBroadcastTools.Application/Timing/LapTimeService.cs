@@ -1,4 +1,5 @@
-﻿using RacingBroadcastTools.Application.State;
+﻿using Microsoft.Extensions.Logging;
+using RacingBroadcastTools.Application.State;
 using RacingBroadcastTools.Application.State.ComputedStates;
 using RacingBroadcastTools.Domain.Enums;
 using RacingBroadcastTools.Domain.Telemetry.SessionHistory;
@@ -12,16 +13,19 @@ namespace RacingBroadcastTools.Application.Timing
         private readonly LatestLapTimeState latestLapTimeState;
         private readonly FastestSectorTimeState fastestSectorTimeState;
         private readonly LapState lapState;
+        private readonly ILogger<LapTimeService> logger;
 
         public LapTimeService(PersonalBestLapState personalBestLapState,
                               LatestLapTimeState latestLapTimeState,
                               FastestSectorTimeState fastestSectorTimeState,
-                              LapState lapState)
+                              LapState lapState,
+                              ILogger<LapTimeService> logger)
         {
             this.personalBestLapState = personalBestLapState;
             this.latestLapTimeState = latestLapTimeState;
             this.fastestSectorTimeState = fastestSectorTimeState;
             this.lapState = lapState;
+            this.logger = logger;
         }
 
         public void UpdatePersonalBestLap(SessionHistory sessionHistory)
@@ -142,7 +146,7 @@ namespace RacingBroadcastTools.Application.Timing
                         TimeInMS = lap.Sector1TimeInMS,
                         PreviousTimeInMS = currentFastestS1.TimeInMS
                     });
-                    Console.WriteLine($"New fastest S1: {lap.Sector1TimeInMS};\t by Car {driverSessionHistory.CarIdx}.");
+                    logger.LogDebug("New fastest {Sector}: {TimeInMS} ms by car {VehicleIdx}", Sector.Sector1, lap.Sector1TimeInMS, driverSessionHistory.CarIdx);
                 }
 
                 if (lap.Sector2TimeInMS > 0
@@ -157,7 +161,7 @@ namespace RacingBroadcastTools.Application.Timing
                         TimeInMS = lap.Sector2TimeInMS,
                         PreviousTimeInMS = currentFastestS2.TimeInMS
                     });
-                    Console.WriteLine($"New fastest S2: {lap.Sector2TimeInMS};\t by Car {driverSessionHistory.CarIdx}.");
+                    logger.LogDebug("New fastest {Sector}: {TimeInMS} ms by car {VehicleIdx}", Sector.Sector2, lap.Sector2TimeInMS, driverSessionHistory.CarIdx);
                 }
 
                 if (lap.Sector3TimeInMS > 0
@@ -172,7 +176,7 @@ namespace RacingBroadcastTools.Application.Timing
                         TimeInMS = lap.Sector3TimeInMS,
                         PreviousTimeInMS = currentFastestS3.TimeInMS
                     });
-                    Console.WriteLine($"New fastest S3: {lap.Sector3TimeInMS};\t by Car {driverSessionHistory.CarIdx}.");
+                    logger.LogDebug("New fastest {Sector}: {TimeInMS} ms by car {VehicleIdx}", Sector.Sector3, lap.Sector3TimeInMS, driverSessionHistory.CarIdx);
                 }
             }
 
