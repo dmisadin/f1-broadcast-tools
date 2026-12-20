@@ -16,13 +16,13 @@ namespace RacingBroadcastTools.Telemetry.F1.F125.ModelFactories
 
                 LastLapTimeInMS = lap.lastLapTimeInMS,
                 CurrentLapTimeInMS = lap.currentLapTimeInMS,
-                Sector1TimeInMS = lap.sector1TimeInMS,
-                Sector1TimeMinutes = lap.sector1TimeMinutes,
-                Sector2TimeInMS = lap.sector2TimeInMS,
-                Sector2TimeMinutes = lap.sector2TimeMinutes,
+                Sector1TimeInMS = lap.sector1TimeMSPart,
+                Sector1TimeMinutes = lap.sector1TimeMinutesPart,
+                Sector2TimeInMS = lap.sector2TimeMSPart,
+                Sector2TimeMinutes = lap.sector2TimeMinutesPart,
 
-                DeltaToCarInFrontInMS = lap.deltaToCarInFrontInMS,
-                DeltaToRaceLeaderInMS = lap.deltaToRaceLeaderInMS,
+                DeltaToCarInFrontInMS = lap.deltaToCarInFrontMSPart,
+                DeltaToRaceLeaderInMS = lap.deltaToRaceLeaderMSPart,
 
                 LapDistance = lap.lapDistance,
                 TotalDistance = lap.totalDistance,

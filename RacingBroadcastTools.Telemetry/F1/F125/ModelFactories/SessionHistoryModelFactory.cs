@@ -23,12 +23,12 @@ namespace RacingBroadcastTools.Telemetry.F1.F125.ModelFactories
                                             .Select(lap => new LapHistoryDetails
                                             {
                                                 LapTimeInMS = lap.lapTimeInMS,
-                                                Sector1TimeInMS = lap.sector1TimeInMS,
-                                                Sector1TimeMinutes = lap.sector1TimeMinutes,
-                                                Sector2TimeInMS = lap.sector2TimeInMS,
-                                                Sector2TimeMinutes = lap.sector2TimeMinutes,
-                                                Sector3TimeInMS = lap.sector3TimeInMS,
-                                                Sector3TimeMinutes = lap.sector3TimeMinutes,
+                                                Sector1TimeInMS = lap.sector1TimeMSPart,
+                                                Sector1TimeMinutes = lap.sector1TimeMinutesPart,
+                                                Sector2TimeInMS = lap.sector2TimeMSPart,
+                                                Sector2TimeMinutes = lap.sector2TimeMinutesPart,
+                                                Sector3TimeInMS = lap.sector3TimeMSPart,
+                                                Sector3TimeMinutes = lap.sector3TimeMinutesPart,
                                                 LapValidBitFlags = lap.lapValidBitFlags
                                             }),
                 TyreStintHistoryDetails = packet.tyreStintHistoryDetails.Take(packet.numTyreStints)
