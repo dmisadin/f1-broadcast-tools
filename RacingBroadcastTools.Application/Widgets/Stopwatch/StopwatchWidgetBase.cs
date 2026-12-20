@@ -120,10 +120,10 @@ public abstract class StopwatchWidgetBase
 
         if (latestLapTimes.Sector1Changed.GetValueOrDefault() && fastestSectors.TryGetValue((int)Sector.Sector1, out var fastestSector1) && fastestLap != null)
         {
-            ushort? personalBestS1 = latestLapTimes.LapTimeChanged.GetValueOrDefault() ? personalBestLap?.PreviousBestLap?.Sector1TimeInMS : personalBestLap?.Sector1TimeInMS;
+            uint? personalBestS1 = latestLapTimes.LapTimeChanged.GetValueOrDefault() ? personalBestLap?.PreviousBestLap?.Sector1TimeInMS : personalBestLap?.Sector1TimeInMS;
             s1Gap = new SectorTimeComparison
             {
-                Gap = latestLapTimes.Sector1TimeInMS - fastestLap.Sector1TimeInMS,
+                Gap = (int)latestLapTimes.Sector1TimeInMS - (int)fastestLap.Sector1TimeInMS,
                 SectorTimeStatus = LapTimingUtility.CompareSectorTimes(latestLapTimes.Sector1TimeInMS,
                                                                         fastestSector1.TimeInMS,
                                                                         personalBestS1 ?? latestLapTimes.Sector1TimeInMS),
@@ -134,10 +134,10 @@ public abstract class StopwatchWidgetBase
 
         if (latestLapTimes.Sector2Changed.GetValueOrDefault() && fastestSectors.TryGetValue((int)Sector.Sector2, out var fastestSector2) && fastestLap != null)
         {
-            ushort? personalBestS2 = latestLapTimes.LapTimeChanged.GetValueOrDefault() ? personalBestLap?.PreviousBestLap?.Sector2TimeInMS : personalBestLap?.Sector2TimeInMS;
+            uint? personalBestS2 = latestLapTimes.LapTimeChanged.GetValueOrDefault() ? personalBestLap?.PreviousBestLap?.Sector2TimeInMS : personalBestLap?.Sector2TimeInMS;
             s2Gap = new SectorTimeComparison
             {
-                Gap = latestLapTimes.Sector2TimeInMS - fastestLap.Sector2TimeInMS,
+                Gap = (int)latestLapTimes.Sector2TimeInMS - (int)fastestLap.Sector2TimeInMS,
                 SectorTimeStatus = LapTimingUtility.CompareSectorTimes(latestLapTimes.Sector2TimeInMS,
                                                                       fastestSector2.TimeInMS,
                                                                       personalBestS2 ?? latestLapTimes.Sector2TimeInMS),
@@ -148,10 +148,10 @@ public abstract class StopwatchWidgetBase
 
         if (latestLapTimes.Sector3Changed.GetValueOrDefault() && fastestSectors.TryGetValue((int)Sector.Sector3, out var fastestSector3) && fastestLap != null)
         {
-            ushort? personalBestS3 = latestLapTimes.LapTimeChanged.GetValueOrDefault() ? personalBestLap?.PreviousBestLap?.Sector3TimeInMS : personalBestLap?.Sector3TimeInMS;
+            uint? personalBestS3 = latestLapTimes.LapTimeChanged.GetValueOrDefault() ? personalBestLap?.PreviousBestLap?.Sector3TimeInMS : personalBestLap?.Sector3TimeInMS;
             s3Gap = new SectorTimeComparison
             {
-                Gap = latestLapTimes.Sector3TimeInMS - fastestLap.Sector3TimeInMS,
+                Gap = (int)latestLapTimes.Sector3TimeInMS - (int)fastestLap.Sector3TimeInMS,
                 SectorTimeStatus = LapTimingUtility.CompareSectorTimes(latestLapTimes.Sector3TimeInMS,
                                                                       fastestSector3.TimeInMS,
                                                                       personalBestS3 ?? latestLapTimes.Sector3TimeInMS)

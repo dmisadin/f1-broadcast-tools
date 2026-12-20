@@ -27,13 +27,13 @@ namespace RacingBroadcastTools.Application.State.ComputedStates
             return secondFastestDriver;
         }
 
-        public IDictionary<Sector, ushort?> GetFastestSectors()
+        public IDictionary<Sector, uint?> GetFastestSectors()
         {
             var lapWithFastestS1 = this.State.Values.OrderBy(lap => lap.Sector1TimeInMS).FirstOrDefault();
             var lapWithFastestS2 = this.State.Values.OrderBy(lap => lap.Sector2TimeInMS).FirstOrDefault();
             var lapWithFastestS3 = this.State.Values.OrderBy(lap => lap.Sector3TimeInMS).FirstOrDefault();
 
-            return new Dictionary<Sector, ushort?>
+            return new Dictionary<Sector, uint?>
             {
                 { Sector.Sector1, lapWithFastestS1?.Sector1TimeInMS },
                 { Sector.Sector2, lapWithFastestS2?.Sector2TimeInMS },

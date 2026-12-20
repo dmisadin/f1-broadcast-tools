@@ -133,9 +133,9 @@ public class SectorTimingComparisonWidget : IWidget<SectorTimingComparisonViewMo
                 LapTiming = new LapTimingStatus
                 {
                     LapTime = TimeUtility.MillisecondsToDifference((long)comparingLap.LapTimeInMS - lap.LapTimeInMS) ?? "0.000",
-                    Sector1Time = TimeUtility.MillisecondsToDifference(comparingLap.Sector1TimeInMS - lap.Sector1TimeInMS) ?? "0.000",
-                    Sector2Time = TimeUtility.MillisecondsToDifference(comparingLap.Sector2TimeInMS - lap.Sector2TimeInMS) ?? "0.000",
-                    Sector3Time = TimeUtility.MillisecondsToDifference(comparingLap.Sector3TimeInMS - lap.Sector3TimeInMS) ?? "0.000",
+                    Sector1Time = TimeUtility.MillisecondsToDifference((long)comparingLap.Sector1TimeInMS - lap.Sector1TimeInMS) ?? "0.000",
+                    Sector2Time = TimeUtility.MillisecondsToDifference((long)comparingLap.Sector2TimeInMS - lap.Sector2TimeInMS) ?? "0.000",
+                    Sector3Time = TimeUtility.MillisecondsToDifference((long)comparingLap.Sector3TimeInMS - lap.Sector3TimeInMS) ?? "0.000",
                     LapTimeStatus = LapTimingUtility.CompareSectorTimes(comparingLap.LapTimeInMS, lap.LapTimeInMS),
                     Sector1TimeStatus = LapTimingUtility.CompareSectorTimes(comparingLap.Sector1TimeInMS, lap.Sector1TimeInMS),
                     Sector2TimeStatus = LapTimingUtility.CompareSectorTimes(comparingLap.Sector2TimeInMS, lap.Sector2TimeInMS),

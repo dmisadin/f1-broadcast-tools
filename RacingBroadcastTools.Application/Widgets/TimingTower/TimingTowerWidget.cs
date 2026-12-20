@@ -76,7 +76,7 @@ public class TimingTowerWidget : IWidget<TimingTowerViewModel>
             int driversBestLap = (int)(personalBestLapState.GetModel(i)?.LapTimeInMS ?? 0);
 
             if (isRaceSession)
-                gapInMS = lapDetails.DeltaToCarInFrontInMS;
+                gapInMS = (int)lapDetails.DeltaToCarInFrontInMS;
             else if (driversBestLap != 0)
                 gapInMS = driversBestLap - (int)(fastestLap?.LapTimeInMS ?? 0);
 
