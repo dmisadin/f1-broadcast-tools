@@ -7,8 +7,7 @@ import { SafetyCarStatus } from '../../../../shared/models/Enumerations';
     selector: 'session-details',
     templateUrl: './session-details.component.html',
     styleUrl: './session-details.component.css',
-    imports: [SectorsYellowFlagsPipe],
-    changeDetection: ChangeDetectionStrategy.OnPush
+    imports: [SectorsYellowFlagsPipe]
 })
 export class SessionDetailsComponent {
     currentLap = input<number>();

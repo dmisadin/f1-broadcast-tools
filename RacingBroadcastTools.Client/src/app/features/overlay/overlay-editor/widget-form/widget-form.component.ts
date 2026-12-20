@@ -12,7 +12,6 @@ import { WidgetEndpoints } from '../../../../shared/constants/apiUrls';
     imports: [FormField, FormRoot, ModalDialogComponent, NgSelectModule],
     templateUrl: './widget-form.component.html',
     styleUrl: './widget-form.component.css',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [NavigationService]
 })
 export class WidgetFormComponent extends BaseFormComponent implements OnInit {

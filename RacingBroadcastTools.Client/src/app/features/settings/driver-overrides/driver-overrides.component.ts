@@ -9,7 +9,6 @@ import { TeamLogoComponent } from "../../../shared/components/game/team-logo/tea
     selector: 'driver-overrides',
     templateUrl: 'driver-overrides.component.html',
     styleUrl: 'driver-overrides.component.css',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PlayerSearchComponent, TeamLogoComponent]
 })
 export class DriverOverridesComponent {

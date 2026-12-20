@@ -4,8 +4,7 @@ import { FormCheckboxControl } from '@angular/forms/signals';
 @Component({
     selector: 'switch',
     styleUrl: './switch.component.css',
-    templateUrl: './switch.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush
+    templateUrl: './switch.component.html'
 })
 export class SwitchComponent implements FormCheckboxControl {
     id = input.required<string>();

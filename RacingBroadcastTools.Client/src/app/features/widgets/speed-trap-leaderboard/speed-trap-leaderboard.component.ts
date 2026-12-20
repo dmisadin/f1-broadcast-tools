@@ -9,7 +9,6 @@ import { GameYear } from '../../../shared/models/Enumerations';
 	selector: 'speed-trap-leaderboard',
 	imports: [TeamLogoComponent],
 	templateUrl: './speed-trap-leaderboard.component.html',
-	changeDetection: ChangeDetectionStrategy.OnPush,
 	styleUrl: './speed-trap-leaderboard.component.css'
 })
 export class SpeedTrapLeaderboardComponent extends WidgetBaseComponent<SpeedTrapLeaderboard[]> implements OnInit {

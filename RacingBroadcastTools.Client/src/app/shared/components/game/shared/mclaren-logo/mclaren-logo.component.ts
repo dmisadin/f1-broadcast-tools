@@ -5,7 +5,6 @@ import { TeamLogoBase } from '../team-logo-base';
   selector: 'mclaren-logo',
   imports: [],
   templateUrl: './mclaren-logo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './mclaren-logo.component.css'
 })
 export class MclarenLogoComponent extends TeamLogoBase {

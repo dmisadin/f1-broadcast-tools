@@ -6,7 +6,6 @@ import { SidebarComponent } from '../../shared/components/sidebar/sidebar.compon
     selector: 'settings',
     imports: [RouterOutlet, SidebarComponent],
     templateUrl: './settings.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './settings.component.css'
 })
 export class SettingsComponent {

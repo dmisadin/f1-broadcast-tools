@@ -10,8 +10,7 @@ import { DriverStateService } from '../../../../shared/services/states/driver-st
     selector: 'stopwatch',
     imports: [CommonModule, TeamLogoComponent],
     templateUrl: './stopwatch.component.html',
-    styleUrl: './stopwatch.component.css',
-    changeDetection: ChangeDetectionStrategy.OnPush
+    styleUrl: './stopwatch.component.css'
 })
 export class StopwatchComponent {
     private driverStateService = inject(DriverStateService);

@@ -11,8 +11,7 @@ import { WidgetApiService } from "../widget-api.service";
     templateUrl: 'stopwatch-list.component.html',
     styleUrl: 'stopwatch-list.component.css',
     imports: [StopwatchComponent],
-    providers: [WebSocketService],
-    changeDetection: ChangeDetectionStrategy.OnPush
+    providers: [WebSocketService]
 })
 export class StopwatchListComponent extends StopwatchBaseComponent<StopwatchList> implements OnInit, OnDestroy {
     cars = signal<StopwatchCar[]>([]);

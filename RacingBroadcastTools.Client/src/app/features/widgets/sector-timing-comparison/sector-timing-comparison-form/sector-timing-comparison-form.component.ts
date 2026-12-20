@@ -20,7 +20,6 @@ const emptyModel: SectorTimingComparisonFormModel = { vehicleIdx: null, comparin
     selector: 'sector-timing-comparison-form',
     imports: [FormField, FormRoot, NgSelectModule, TeamLogoComponent, RouterLink],
     templateUrl: './sector-timing-comparison-form.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './sector-timing-comparison-form.component.css'
 })
 export class SectorTimingComparisonFormComponent {

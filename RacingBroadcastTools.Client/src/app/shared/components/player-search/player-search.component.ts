@@ -10,7 +10,6 @@ import { LookupDto } from '../../models/common';
 @Component({
     selector: 'player-search',
     templateUrl: './player-search.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [NgSelectComponent, FormField]
 })
 export class PlayerSearchComponent implements OnInit {

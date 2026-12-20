@@ -13,7 +13,6 @@ import { TyreStintComparisonKey } from '../tyre-stint-comparison.model';
 	selector: 'tyre-stint-comparison-form',
 	imports: [FormField, FormRoot, NgSelectComponent, RouterLink],
 	templateUrl: './tyre-stint-comparison-form.component.html',
-	changeDetection: ChangeDetectionStrategy.OnPush,
 	styleUrl: './tyre-stint-comparison-form.component.css'
 })
 export class TyreStintComparisonFormComponent {

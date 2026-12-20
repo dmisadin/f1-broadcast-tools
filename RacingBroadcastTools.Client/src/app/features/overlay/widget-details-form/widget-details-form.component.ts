@@ -12,8 +12,7 @@ import { WidgetDto } from '../../../shared/dtos/widget.dto';
     selector: 'widget-details-form',
     imports: [RouterOutlet, RouterLink, RouterLinkActive],
     templateUrl: './widget-details-form.component.html',
-    styleUrl: './widget-details-form.component.css',
-    changeDetection: ChangeDetectionStrategy.OnPush
+    styleUrl: './widget-details-form.component.css'
 })
 export class WidgetDetailsFormComponent {
     private activatedRoute = inject(ActivatedRoute);

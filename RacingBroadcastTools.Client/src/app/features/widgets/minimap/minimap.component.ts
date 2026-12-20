@@ -11,7 +11,6 @@ import { WidgetApiService } from "../widget-api.service";
     styleUrl: 'minimap.component.css',
     imports: [],
     providers: [WebSocketService],
-    changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MinimapComponent extends WidgetBaseComponent<Minimap> implements OnInit, OnDestroy {
     trackId = signal<number | null>(null);

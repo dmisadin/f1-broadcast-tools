@@ -4,8 +4,7 @@ import { WidgetBaseComponent } from "./widget-base.component";
 import { GameYear } from "../../shared/models/Enumerations";
 
 @Component({
-    template: '',
-    changeDetection: ChangeDetectionStrategy.OnPush
+    template: ''
 })
 export abstract class StopwatchBaseComponent<TViewModel> extends WidgetBaseComponent<TViewModel> {
     gameYear = signal<GameYear>(GameYear.F123);

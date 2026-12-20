@@ -16,7 +16,6 @@ import { AlfaRomeoLogoComponent } from "./alfa-romeo-logo/alfa-romeo-logo.compon
     imports: [MercedesLogoComponent, FerrariLogoComponent, RedBullRacingLogoComponent, WilliamsLogoComponent, AstonMartinLogoComponent,
             AlpineLogoComponent, AlphatauriLogoComponent, HaasLogoComponent, MclarenLogoComponent, AlfaRomeoLogoComponent],
     templateUrl: './f1-23-team-logo.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './f1-23-team-logo.component.css'
 })
 export class F123TeamLogoComponent {

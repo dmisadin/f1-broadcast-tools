@@ -14,7 +14,6 @@ import { IpcService } from '../../core/services/ipc.service';
     imports: [RouterLink, RouterOutlet, RouterLinkActive],
     templateUrl: './overlay.component.html',
     styleUrl: './overlay.component.css',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [NavigationService]
 })
 export class OverlayComponent {

@@ -14,7 +14,6 @@ import { GridComponent } from '../../../shared/components/grid/grid/grid.compone
     selector: 'players',
     templateUrl: './players.component.html',
     styleUrl: './players.component.css',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FormField, FormRoot, GridComponent]
 })
 export class PlayersComponent {

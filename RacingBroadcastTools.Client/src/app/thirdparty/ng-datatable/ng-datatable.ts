@@ -21,8 +21,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
     selector: 'ng-datatable',
     templateUrl: './ng-datatable.html',
     styleUrls: ['./style.css'],
-    encapsulation: ViewEncapsulation.None,
-    changeDetection: ChangeDetectionStrategy.OnPush,
+    encapsulation: ViewEncapsulation.None
 })
 export class NgDataTableComponent {
     // props

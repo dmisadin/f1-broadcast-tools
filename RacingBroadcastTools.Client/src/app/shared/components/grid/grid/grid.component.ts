@@ -11,7 +11,6 @@ import { DataTableModule } from '../../../../thirdparty/ng-datatable/ng-datatabl
     selector: 'grid',
     templateUrl: './grid.component.html',
     styleUrl: './grid.component.css',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [DataTableModule]
 })
 export class GridComponent<TDto> {

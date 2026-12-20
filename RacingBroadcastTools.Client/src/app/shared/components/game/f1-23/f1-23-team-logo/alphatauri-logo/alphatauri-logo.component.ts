@@ -5,7 +5,6 @@ import { TeamLogoBase } from '../../../shared/team-logo-base';
   selector: 'alphatauri-logo',
   imports: [],
   templateUrl: './alphatauri-logo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './alphatauri-logo.component.css'
 })
 export class AlphatauriLogoComponent extends TeamLogoBase {

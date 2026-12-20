@@ -5,7 +5,6 @@ import { TeamLogoBase } from '../team-logo-base';
   selector: 'mercedes-logo',
   imports: [],
   templateUrl: './mercedes-logo.component.html',
-  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './mercedes-logo.component.css'
 })
 export class MercedesLogoComponent extends TeamLogoBase {

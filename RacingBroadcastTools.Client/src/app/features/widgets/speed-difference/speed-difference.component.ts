@@ -11,7 +11,6 @@ import { DriverBasicDetails } from '../../../shared/models/driver.model';
     imports: [],
     templateUrl: './speed-difference.component.html',
     styleUrl: './speed-difference.component.css',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [WebSocketService]
 })
 export class SpeedDifferenceComponent extends WidgetBaseComponent<SpeedDifference> implements OnInit, OnInit {

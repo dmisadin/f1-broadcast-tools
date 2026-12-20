@@ -6,7 +6,6 @@ import { SharedFormService } from '../../../../shared/services/shared-form.servi
     selector: 'widget-general-form',
     imports: [FormField, FormRoot],
     templateUrl: './widget-general-form.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './widget-general-form.component.css'
 })
 export class WidgetGeneralFormComponent {

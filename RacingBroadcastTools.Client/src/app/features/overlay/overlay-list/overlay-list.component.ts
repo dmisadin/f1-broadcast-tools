@@ -12,7 +12,6 @@ import { RestService } from '../../../core/services/rest.service';
     imports: [RouterLink, RouterOutlet],
     templateUrl: './overlay-list.component.html',
     styleUrl: './overlay-list.component.css',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [NavigationService]
 })
 export class OverlayListComponent extends BaseListComponent {

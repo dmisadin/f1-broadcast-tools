@@ -13,8 +13,7 @@ import { WidgetApiService } from "../widget-api.service";
     templateUrl: 'timing-tower.component.html',
     styleUrl: 'timing-tower.component.css',
     imports: [SessionDetailsComponent, DriverTimingDetailsComponent],
-    providers: [WebSocketService],
-    changeDetection: ChangeDetectionStrategy.OnPush
+    providers: [WebSocketService]
 })
 export class TimingTowerComponent extends WidgetBaseComponent<TimingTower> implements OnInit, OnDestroy {
     gameYear            = signal<GameYear>(GameYear.F123);

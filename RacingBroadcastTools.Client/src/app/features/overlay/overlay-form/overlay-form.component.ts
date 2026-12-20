@@ -10,7 +10,6 @@ import { OverlayEndpoints } from '../../../shared/constants/apiUrls';
     imports: [ModalDialogComponent, FormField, FormRoot],
     templateUrl: './overlay-form.component.html',
     styleUrl: './overlay-form.component.css',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [NavigationService]
 })
 export class OverlayFormComponent extends BaseFormComponent {

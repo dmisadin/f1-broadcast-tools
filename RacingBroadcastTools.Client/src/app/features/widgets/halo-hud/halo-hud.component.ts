@@ -10,7 +10,6 @@ import { WidgetApiService } from "../widget-api.service";
     templateUrl: 'halo-hud.component.html',
     styleUrl: 'halo-hud.component.css',
     imports: [],
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [WebSocketService],
 })
 export class HaloHudComponent extends WidgetBaseComponent<HaloTelemetryDashboard> {

@@ -13,7 +13,6 @@ import { RouterLink } from "@angular/router";
 	selector: 'speed-trap-leaderboard-form',
 	imports: [FormField, FormRoot, NgSelectComponent, RouterLink],
 	templateUrl: './speed-trap-leaderboard-form.component.html',
-	changeDetection: ChangeDetectionStrategy.OnPush,
 	styleUrl: './speed-trap-leaderboard-form.component.css'
 })
 export class SpeedTrapLeaderboardFormComponent {

@@ -11,7 +11,6 @@ import { mapSectorTimeStatusClass } from '../../../shared/utlity/timing.utility'
     selector: 'previous-lap-sector-comparison',
     imports: [TeamLogoComponent],
     templateUrl: './sector-timing-comparison.component.html',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     styleUrl: './sector-timing-comparison.component.css'
 })
 export class SectorTimingComparisonComponent

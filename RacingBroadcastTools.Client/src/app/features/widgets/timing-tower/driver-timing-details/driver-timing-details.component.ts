@@ -9,8 +9,7 @@ import { DriverStateService } from "../../../../shared/services/states/driver-st
     selector: 'driver-timing-details',
     templateUrl: 'driver-timing-details.component.html',
     styleUrl: 'driver-timing-details.component.css',
-    imports: [TeamLogoComponent],
-    changeDetection: ChangeDetectionStrategy.OnPush
+    imports: [TeamLogoComponent]
 })
 export class DriverTimingDetailsComponent {
     isSpectated = input(false);
