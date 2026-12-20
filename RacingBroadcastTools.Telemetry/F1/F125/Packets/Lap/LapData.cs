@@ -9,14 +9,14 @@ namespace RacingBroadcastTools.Telemetry.F1.F125.Packets.Lap
     {
         public uint lastLapTimeInMS;
         public uint currentLapTimeInMS;
-        public ushort sector1TimeInMS;      // Sector 1 time in milliseconds
-        public byte sector1TimeMinutes;     // Sector 1 whole minute part
-        public ushort sector2TimeInMS;      // Sector 2 time in milliseconds
-        public byte sector2TimeMinutes;     // Sector 2 whole minute part
+        public ushort sector1TimeMSPart;    // Sector 1 time milliseconds part
+        public byte sector1TimeMinutesPart; // Sector 1 whole minute part
+        public ushort sector2TimeMSPart;    // Sector 2 time milliseconds part
+        public byte sector2TimeMinutesPart; // Sector 2 whole minute part
 
-        public ushort deltaToCarInFrontInMS;
+        public ushort deltaToCarInFrontMSPart;
         public byte deltaToCarInFrontMinutesPart; // F1 24
-        public ushort deltaToRaceLeaderInMS;
+        public ushort deltaToRaceLeaderMSPart;
         public byte deltaToRaceLeaderMinutesPart; // F1 24
 
         public float lapDistance;       // Distance vehicle is around current lap in metres – could be negative if line hasn’t been crossed yet

@@ -48,7 +48,7 @@ export enum Nationality {
     BE = 7,
     BO = 8,
     BR = 9,
-    GR = 10,
+    GB = 10,
     BG = 11,
     CM = 12,
     CA = 13,
@@ -69,7 +69,7 @@ export enum Nationality {
     FR = 28,
     DE = 29,
     GH = 30,
-    GK = 31,
+    GR = 31,
     GT = 32,
     HN = 33,
     HK = 34,
@@ -125,7 +125,10 @@ export enum Nationality {
     VE = 84,
     BB = 85,
     GB_WLS = 86,
-    VN = 87
+    VN = 87,
+    DZ = 88,
+    BA = 89,
+    PH = 90
 }
 
 export enum AdditionalInfo {

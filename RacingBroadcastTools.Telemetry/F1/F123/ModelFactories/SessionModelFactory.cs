@@ -75,7 +75,7 @@ namespace RacingBroadcastTools.Telemetry.F1.F123.ModelFactories
                 SpeedUnitsSecondaryPlayer = packet.speedUnitsSecondaryPlayer,
                 TemperatureUnitsSecondaryPlayer = packet.temperatureUnitsSecondaryPlayer,
                 NumSafetyCarPeriods = packet.numSafetyCarPeriods,
-                NumVirtualSafetyCarPeriods = packet.numVirutalSafetyCarPeriods
+                NumVirtualSafetyCarPeriods = packet.numVirtualSafetyCarPeriods
             };
         }
 

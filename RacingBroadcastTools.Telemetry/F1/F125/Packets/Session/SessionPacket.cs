@@ -62,7 +62,7 @@ namespace RacingBroadcastTools.Telemetry.F1.F125.Packets.Session
         public SpeedUnit speedUnitsSecondaryPlayer;
         public TemperatureUnit temperatureUnitsSecondaryPlayer;
         public byte numSafetyCarPeriods;
-        public byte numVirutalSafetyCarPeriods;
+        public byte numVirtualSafetyCarPeriods;
 
         // F1 24
         public byte numRedFlagPeriods;
