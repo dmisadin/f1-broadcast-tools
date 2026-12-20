@@ -1,4 +1,5 @@
-﻿using RacingBroadcastTools.Application.Timing;
+﻿using Microsoft.Extensions.Logging;
+using RacingBroadcastTools.Application.Timing;
 using RacingBroadcastTools.Domain.Enums;
 using RacingBroadcastTools.Domain.Telemetry.Lap;
 
@@ -9,9 +10,12 @@ namespace RacingBroadcastTools.Application.State
         public object Lock => _lock;
 
         private readonly ILapService lapService;
-        public LapState(ILapService lapService) 
+        private readonly ILogger<LapState> logger;
+
+        public LapState(ILapService lapService, ILogger<LapState> logger)
         {
             this.lapService = lapService;
+            this.logger = logger;
         }
 
         protected override void BeforeEnumerableMerged(IEnumerable<LapDetails> newState)
@@ -48,7 +52,7 @@ namespace RacingBroadcastTools.Application.State
             }
             catch (Exception e)
             {
-                Console.WriteLine("Error removing penalty from queue: " + e.Message);
+                logger.LogWarning(e, "Failed to remove a served penalty from the queue");
             }
         }
 

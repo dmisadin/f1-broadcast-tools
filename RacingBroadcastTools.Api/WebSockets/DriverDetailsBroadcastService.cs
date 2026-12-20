@@ -1,4 +1,5 @@
-﻿using RacingBroadcastTools.Application.Drivers;
+﻿using Microsoft.Extensions.Logging;
+using RacingBroadcastTools.Application.Drivers;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
@@ -10,9 +11,14 @@ public class DriverDetailsBroadcastService : IDriverDetailsBroadcaster
     private readonly List<WebSocket> _clients = new();
 
     private readonly IDriverDetailService driverDetailService;
-    public DriverDetailsBroadcastService(IDriverDetailService driverDetailService)
+    private readonly ILogger<DriverDetailsBroadcastService> logger;
+
+    public DriverDetailsBroadcastService(
+        IDriverDetailService driverDetailService,
+        ILogger<DriverDetailsBroadcastService> logger)
     {
         this.driverDetailService = driverDetailService;
+        this.logger = logger;
     }
 
     public void AddClient(WebSocket socket)
@@ -33,13 +39,24 @@ public class DriverDetailsBroadcastService : IDriverDetailsBroadcaster
 
     public async Task UpdateDrivers()
     {
-        var drivers = this.driverDetailService.GetDriverBasicDetails();
-        var options = new JsonSerializerOptions
+        byte[] buffer;
+
+        try
         {
-            PropertyNamingPolicy = JsonNamingPolicy.CamelCase
-        };
-        var json = JsonSerializer.Serialize(drivers, options);
-        var buffer = Encoding.UTF8.GetBytes(json);
+            var drivers = this.driverDetailService.GetDriverBasicDetails();
+            var options = new JsonSerializerOptions
+            {
+                PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+            };
+            var json = JsonSerializer.Serialize(drivers, options);
+            buffer = Encoding.UTF8.GetBytes(json);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to read driver details for broadcasting");
+            return;
+        }
+
         var segment = new ArraySegment<byte>(buffer);
 
         List<WebSocket> snapshot;
@@ -53,8 +70,9 @@ public class DriverDetailsBroadcastService : IDriverDetailsBroadcaster
                 {
                     await socket.SendAsync(segment, WebSocketMessageType.Text, true, CancellationToken.None);
                 }
-                catch
+                catch (Exception ex)
                 {
+                    logger.LogWarning(ex, "Failed to send driver details to a client, removing it");
                     RemoveClient(socket);
                 }
             }

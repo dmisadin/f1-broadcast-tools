@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using RacingBroadcastTools.Api.WebSockets;
 using RacingBroadcastTools.Application;
 using RacingBroadcastTools.Application.DriverOverrides;
@@ -13,6 +14,9 @@ using RacingBroadcastTools.Telemetry;
 using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
+builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
 
 builder.Services.AddControllers().AddJsonOptions(options => 
     {
