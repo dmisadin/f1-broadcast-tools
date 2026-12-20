@@ -11,10 +11,13 @@ namespace RacingBroadcastTools.Telemetry.F1.F125.Packets.LobbyInfo
         public Nationality nationality;
         public Platform platform;
 
-        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 48)]
+        [MarshalAs(UnmanagedType.ByValArray, SizeConst = 32)]
         public char[] name;
 
         public byte carNumber;
+        public Toggle yourTelemetry;
+        public Toggle showOnlineNames;
+        public ushort techLevel;
         public ReadyStatus readyStatus;
     }
 }
