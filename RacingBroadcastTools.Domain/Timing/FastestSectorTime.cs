@@ -7,7 +7,7 @@ namespace RacingBroadcastTools.Domain.Timing
     {
         public Sector Sector { get; set; }
         public byte VehicleIdx { get; set; }
-        public ushort TimeInMS { get; set; } = ushort.MaxValue;
-        public ushort PreviousTimeInMS { get; set; } = ushort.MaxValue;
+        public uint TimeInMS { get; set; } = uint.MaxValue;
+        public uint PreviousTimeInMS { get; set; } = uint.MaxValue;
     }
 }

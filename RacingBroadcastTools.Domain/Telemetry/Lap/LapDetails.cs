@@ -10,13 +10,11 @@ namespace RacingBroadcastTools.Domain.Telemetry.Lap
 
         public uint LastLapTimeInMS { get; set; }
         public uint CurrentLapTimeInMS { get; set; }
-        public ushort Sector1TimeInMS { get; set; } // Sector 1 time in milliseconds
-        public byte Sector1TimeMinutes { get; set; } // Sector 1 whole minute part
-        public ushort Sector2TimeInMS { get; set; } // Sector 2 time in milliseconds
-        public byte Sector2TimeMinutes { get; set; } // Sector 2 whole minute part
+        public uint Sector1TimeInMS { get; set; }
+        public uint Sector2TimeInMS { get; set; }
 
-        public ushort DeltaToCarInFrontInMS { get; set; }
-        public ushort DeltaToRaceLeaderInMS { get; set; }
+        public uint DeltaToCarInFrontInMS { get; set; }
+        public uint DeltaToRaceLeaderInMS { get; set; }
 
         public float LapDistance { get; set; } // Distance vehicle is around current lap in metres – could be negative if line hasn’t been crossed yet
         public float TotalDistance { get; set; } // Total distance travelled in session in metres – could be negative if line hasn’t been crossed yet
@@ -50,9 +48,7 @@ namespace RacingBroadcastTools.Domain.Telemetry.Lap
             LastLapTimeInMS = source.LastLapTimeInMS;
             CurrentLapTimeInMS = source.CurrentLapTimeInMS;
             Sector1TimeInMS = source.Sector1TimeInMS;
-            Sector1TimeMinutes = source.Sector1TimeMinutes;
             Sector2TimeInMS = source.Sector2TimeInMS;
-            Sector2TimeMinutes = source.Sector2TimeMinutes;
 
             DeltaToCarInFrontInMS = source.DeltaToCarInFrontInMS;
             DeltaToRaceLeaderInMS = source.DeltaToRaceLeaderInMS;
