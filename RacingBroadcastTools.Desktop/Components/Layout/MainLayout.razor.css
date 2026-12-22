@@ -1,0 +1,7 @@
+.app-shell {
+    height: 100vh;
+    overflow-y: auto;
+    background: radial-gradient(circle at 20% 0%, #1c2233 0%, #0f1117 55%);
+    color: #e8eaf0;
+    font-family: "Segoe UI", system-ui, sans-serif;
+}

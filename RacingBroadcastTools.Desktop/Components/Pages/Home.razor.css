@@ -1,0 +1,255 @@
+.page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 32px 40px;
+}
+
+header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+h1 {
+    margin: 0;
+    font-family: "Formula1", "Segoe UI", sans-serif;
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: 0.02em;
+}
+
+.subtitle {
+    margin: 6px 0 0;
+    color: #9aa3b5;
+    font-size: 14px;
+}
+
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.status::before {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.status.live {
+    color: #39DF92;
+}
+
+.status.error {
+    color: #FF5A5F;
+}
+
+.status.idle {
+    color: #9aa3b5;
+}
+
+.alert {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+    padding: 14px 20px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 90, 95, 0.35);
+    background: rgba(255, 90, 95, 0.08);
+}
+
+.alert strong {
+    color: #FF8A8E;
+}
+
+.alert span {
+    color: #c8d2ea;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.preview {
+    margin-bottom: 20px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(21, 24, 33, 0.85);
+    overflow: hidden;
+}
+
+.preview-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+}
+
+.preview-body {
+    display: flex;
+    justify-content: center;
+    padding: 12px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    background:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 24px 24px,
+        linear-gradient(180deg, #2a3550 0%, #151a26 100%);
+}
+
+.preview-frame {
+    overflow: hidden;
+}
+
+.preview-stage {
+    transform-origin: 0 0;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.card.wide {
+    grid-column: 1 / -1;
+}
+
+.card {
+    padding: 18px 20px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    background: rgba(21, 24, 33, 0.85);
+}
+
+.card h2 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.hint {
+    margin: 0 0 14px;
+    color: #9aa3b5;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.row-text {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.row-text small {
+    color: #9aa3b5;
+    font-size: 12px;
+}
+
+.row-text code {
+    color: #c8d2ea;
+    font-family: Consolas, monospace;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.actions {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.stepper {
+    display: flex;
+    align-items: center;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.stepper button {
+    width: 32px;
+    padding: 8px 0;
+    border: 0;
+    background: transparent;
+}
+
+.stepper span {
+    min-width: 46px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.actions.wrap {
+    flex-wrap: wrap;
+    flex-shrink: 1;
+    justify-content: flex-end;
+}
+
+button {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    font: 600 13px "Segoe UI", sans-serif;
+    cursor: pointer;
+}
+
+button.primary {
+    background: #39DF92;
+    color: #0b0d12;
+}
+
+button.secondary {
+    background: rgba(255, 255, 255, 0.06);
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #e8eaf0;
+}
+
+button.wide {
+    width: 100%;
+    margin-top: 8px;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.toggle input {
+    width: 16px;
+    height: 16px;
+    accent-color: #39DF92;
+}

@@ -1,0 +1,40 @@
+@switch (Key)
+{
+    case HaloTelemetryWidget.WidgetKey:
+        <LiveWidget TViewModel="HaloTelemetryViewModel" UseDemoData="UseDemoData" Context="data">
+            <HaloTelemetry Data="data" />
+        </LiveWidget>
+        break;
+    case TimingTowerWidget.WidgetKey:
+        <LiveWidget TViewModel="TimingTowerViewModel" UseDemoData="UseDemoData" Context="data">
+            <TimingTower Data="data" />
+        </LiveWidget>
+        break;
+    case MinimapWidget.WidgetKey:
+        <LiveWidget TViewModel="MinimapViewModel" UseDemoData="UseDemoData" Context="data">
+            <Minimap Data="data" />
+        </LiveWidget>
+        break;
+    case StopwatchSpectatedWidget.WidgetKey:
+        <LiveWidget TViewModel="StopwatchView" UseDemoData="UseDemoData" Context="data">
+            <Stopwatch Car="data.Car"
+                       Driver="data.Driver"
+                       Game="data.Model.GameYear"
+                       FastestLap="data.Model.FastestLap"
+                       SecondFastestLap="data.Model.SecondFastestLap" />
+        </LiveWidget>
+        break;
+    case StopwatchListWidget.WidgetKey:
+        <LiveWidget TViewModel="StopwatchListView" UseDemoData="UseDemoData" Context="data">
+            <StopwatchList Data="data" />
+        </LiveWidget>
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public string Key { get; set; } = "";
+
+    [Parameter]
+    public bool UseDemoData { get; set; }
+}

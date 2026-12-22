@@ -1,0 +1,172 @@
+@using static System.FormattableString
+
+<div class="stopwatch">
+    <div class="stopwatch-header" style="border-color: @Driver?.TeamDetails?.PrimaryColor">
+        <div class="position">
+            <PositionChangeArrow Delta="PositionChange" />
+            <span>@Car.Position</span>
+        </div>
+        <div class="team">
+            <TeamLogo Team="Driver?.TeamId ?? Team.Undefined" Color="@Driver?.TeamDetails?.PrimaryColor" Game="Game" />
+        </div>
+        <div class="name"> @Driver?.Name - @Driver?.VehicleIdx </div>
+        <div class="tyre" style="background-image: url(images/icons/tyres/@(Car.TyreCompoundVisual?.ToLowerInvariant())_empty.svg)">
+            @Car.TyreCompoundVisual?.FirstOrDefault()
+        </div>
+    </div>
+    <div class="stopwatch-body">
+        @if (DisplayedGap is { Length: > 0 } gap)
+        {
+            <div class="current-time mono-font @DisplayedClass">@gap</div>
+        }
+        else if (!Car.IsLapValid)
+        {
+            <div class="current-time invalid-time">Invalid lap</div>
+        }
+        else
+        {
+            <div class="current-time mono-font">@Car.CurrentTime</div>
+        }
+        <div class="best-session-time">
+            @if (Car.Sector1GapToLeader == null)
+            {
+                <div class="best-time mono-font">@fastestLap?.Sector1Time</div>
+            }
+            else if (Car.Sector2GapToLeader == null)
+            {
+                <div class="best-time mono-font">@fastestLap?.Sector1And2Time</div>
+            }
+            else if (Car.LapGapToLeader == null)
+            {
+                <div class="best-time mono-font">
+                    @(Driver != null && Driver.VehicleIdx == fastestLap?.Driver?.VehicleIdx ? secondFastestLap?.LapTime : fastestLap?.LapTime)
+                </div>
+            }
+            else
+            {
+                <div class="best-time mono-font"> @fastestLap?.LapTime </div>
+            }
+            <div class="best-time-driver-name">
+                @(Car.LastLapTime == fastestLap?.LapTime ? secondFastestLap?.Driver?.Name : fastestLap?.Driver?.Name)
+            </div>
+        </div>
+    </div>
+
+    <div class="stopwatch-footer">
+        <div class="sectors">
+            <div class="sector-1 @StatusClass(Car.Sector1TimeStatus)">S1</div>
+            <div class="sector-1 @StatusClass(Car.Sector2TimeStatus)">S2</div>
+            <div class="sector-1 @StatusClass(Car.LapTimeStatus)">S3</div>
+        </div>
+        <div class="lap-progress" style="@Invariant($"transform: scaleX({LapProgress / 100d:0.###})")"></div>
+    </div>
+</div>
+
+@code {
+    private const long GapMilliseconds = 4000;
+    private const long PositionChangeMilliseconds = 3000;
+
+    private enum GapKey { Sector1, Sector2, Sector3, Lap }
+
+    [Parameter, EditorRequired]
+    public StopwatchCar Car { get; set; } = default!;
+
+    [Parameter]
+    public DriverBasicDetails? Driver { get; set; }
+
+    [Parameter]
+    public GameYear Game { get; set; } = GameYear.F123;
+
+    [Parameter]
+    public FastestQualifyingLap? FastestLap { get; set; }
+
+    [Parameter]
+    public FastestQualifyingLap? SecondFastestLap { get; set; }
+
+    [Parameter]
+    public bool HoldLapResult { get; set; }
+
+    private readonly string?[] lastGaps = new string?[4];
+    private readonly long[] gapVisibleUntil = new long[4];
+    private FastestQualifyingLap? fastestLap;
+    private FastestQualifyingLap? secondFastestLap;
+    private int? previousPosition;
+    private int positionDelta;
+    private long positionChangeUntil;
+
+    private int PositionChange => Environment.TickCount64 < positionChangeUntil ? positionDelta : 0;
+
+    private bool IsLapResultVisible => HoldLapResult ? !string.IsNullOrEmpty(Car.LapGapToLeader) : IsGapVisible(GapKey.Lap);
+
+    private int LapProgress => HoldLapResult && IsLapResultVisible ? 100 : Car.LapProgress;
+
+    private string? DisplayedGap
+    {
+        get
+        {
+            if (IsLapResultVisible) return Car.LapGapToLeader;
+            if (IsGapVisible(GapKey.Sector2)) return Car.Sector2GapToLeader;
+            if (IsGapVisible(GapKey.Sector1)) return Car.Sector1GapToLeader;
+            return null;
+        }
+    }
+
+    private SectorTimeStatus? DisplayedStatus
+    {
+        get
+        {
+            if (IsLapResultVisible) return Car.LapTimeStatusRelativeToPole;
+            if (IsGapVisible(GapKey.Sector2)) return Car.Sector2TimeStatusRelativeToPole;
+            if (IsGapVisible(GapKey.Sector1)) return Car.Sector1TimeStatusRelativeToPole;
+            return null;
+        }
+    }
+
+    private string DisplayedClass => DisplayedStatus switch
+    {
+        SectorTimeStatus.FasterThanLeader or SectorTimeStatus.PersonalBest => "green-time",
+        SectorTimeStatus.NoImprovement => "yellow-time",
+        _ => "",
+    };
+
+    protected override void OnParametersSet()
+    {
+        if (FastestLap != null && FastestLap.LapTime != fastestLap?.LapTime)
+            fastestLap = FastestLap;
+        if (SecondFastestLap != null && SecondFastestLap.LapTime != secondFastestLap?.LapTime)
+            secondFastestLap = SecondFastestLap;
+
+        TrackGap(GapKey.Sector1, Car.Sector1GapToLeader);
+        TrackGap(GapKey.Sector2, Car.Sector2GapToLeader);
+        TrackGap(GapKey.Sector3, Car.Sector3GapToLeader);
+        TrackGap(GapKey.Lap, Car.LapGapToLeader);
+
+        if (previousPosition is { } previous && previous != Car.Position)
+        {
+            positionDelta = previous - Car.Position;
+            positionChangeUntil = Environment.TickCount64 + PositionChangeMilliseconds;
+        }
+
+        previousPosition = Car.Position;
+    }
+
+    private void TrackGap(GapKey key, string? gap)
+    {
+        var index = (int)key;
+        if (string.IsNullOrEmpty(gap) || gap == lastGaps[index])
+            return;
+
+        lastGaps[index] = gap;
+        gapVisibleUntil[index] = Environment.TickCount64 + GapMilliseconds;
+    }
+
+    private bool IsGapVisible(GapKey key) => Environment.TickCount64 < gapVisibleUntil[(int)key];
+
+    private static string StatusClass(SectorTimeStatus? status) => status switch
+    {
+        SectorTimeStatus.FasterThanLeader => "purple",
+        SectorTimeStatus.PersonalBest => "green",
+        SectorTimeStatus.NoImprovement => "yellow",
+        _ => "",
+    };
+}

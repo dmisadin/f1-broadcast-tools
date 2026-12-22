@@ -1,0 +1,21 @@
+@page "/widgets/{Key}"
+@layout BareLayout
+@implements IDisposable
+@inject IOverlayLayout OverlayLayout
+
+<PageTitle>@Key</PageTitle>
+
+<div style="zoom: @WidgetScale.ToCss(OverlayLayout.Find(Key)?.Scale ?? WidgetScale.Default)">
+    <WidgetView Key="@Key" />
+</div>
+
+@code {
+    [Parameter]
+    public string Key { get; set; } = "";
+
+    protected override void OnInitialized() => OverlayLayout.Changed += OnLayoutChanged;
+
+    private void OnLayoutChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => OverlayLayout.Changed -= OnLayoutChanged;
+}

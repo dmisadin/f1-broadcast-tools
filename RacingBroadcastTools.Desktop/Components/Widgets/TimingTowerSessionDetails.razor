@@ -1,0 +1,100 @@
+<div class="session-details @(HasAnyYellow || GreenFlagVisible ? "show-fia-flag" : null)">
+    <div class="laps @(IsSessionFinished ? "checkered-flag" : null)">
+        @if (IsRaceSession)
+        {
+            <span>LAP </span>
+            @:&nbsp;
+            <span class="current-lap">@CurrentLap</span>
+            <span>/@TotalLaps</span>
+        }
+        else
+        {
+            @SessionTimeLeft
+        }
+    </div>
+
+    <div class="fia-flag @(HasAnyYellow ? "yellow-flag" : null) @(!HasAnyYellow && GreenFlagVisible ? "green-flag" : null)">
+        @if (SafetyCarStatus == SafetyCarType.Full)
+        {
+            <img src="images/icons/common/double-flags.svg" alt="">
+            <div class="safety-car">Safety Car</div>
+            <img src="images/icons/common/safety-car.svg" alt="">
+        }
+        else if (SafetyCarStatus == SafetyCarType.Virtual)
+        {
+            <img src="images/icons/common/vsc.svg" alt="">
+            <div class="safety-car">Virtual Safety Car</div>
+        }
+        else if (HasAnyYellow)
+        {
+            <img src="images/icons/common/double-flags.svg" alt="">
+            <div>@YellowSectorsLabel</div>
+        }
+        else if (GreenFlagVisible)
+        {
+            <div>GREEN FLAG</div>
+        }
+    </div>
+</div>
+
+@code {
+    private const long GreenFlagMilliseconds = 4000;
+
+    [Parameter]
+    public byte CurrentLap { get; set; }
+
+    [Parameter]
+    public byte TotalLaps { get; set; }
+
+    [Parameter]
+    public SafetyCarType SafetyCarStatus { get; set; }
+
+    [Parameter]
+    public IEnumerable<bool> SectorYellowFlags { get; set; } = [];
+
+    [Parameter]
+    public bool IsRaceSession { get; set; }
+
+    [Parameter]
+    public bool IsSessionFinished { get; set; }
+
+    [Parameter]
+    public string? SessionTimeLeft { get; set; }
+
+    private bool[] yellowFlags = [];
+    private bool previousHadYellow;
+    private long greenFlagUntil;
+
+    private bool HasAnyYellow => yellowFlags.Any(flag => flag);
+
+    private bool GreenFlagVisible => Environment.TickCount64 < greenFlagUntil;
+
+    private string YellowSectorsLabel
+    {
+        get
+        {
+            var sectors = yellowFlags
+                .Select((yellow, index) => yellow ? index + 1 : 0)
+                .Where(sector => sector > 0)
+                .ToArray();
+
+            return sectors.Length switch
+            {
+                1 => $"Sector {sectors[0]}",
+                2 => $"Sectors {sectors[0]} & {sectors[1]}",
+                _ => "Sectors 1, 2 & 3",
+            };
+        }
+    }
+
+    protected override void OnParametersSet()
+    {
+        yellowFlags = SectorYellowFlags.ToArray();
+
+        var hasYellow = HasAnyYellow;
+        if (previousHadYellow && !hasYellow)
+            greenFlagUntil = Environment.TickCount64 + GreenFlagMilliseconds;
+
+        previousHadYellow = hasYellow;
+    }
+}

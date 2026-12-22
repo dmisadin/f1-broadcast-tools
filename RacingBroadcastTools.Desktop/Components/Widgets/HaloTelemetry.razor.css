@@ -1,0 +1,15 @@
+.halo-telemetry {
+    display: block;
+}
+
+path {
+    transition-property: stroke, stroke-dashoffset, transform;
+    transition-duration: .1s;
+    transition-timing-function: ease;
+}
+
+text {
+    transition-property: fill, fill-opacity, font-size, transform;
+    transition-duration: .1s;
+    transition-timing-function: ease-out;
+}

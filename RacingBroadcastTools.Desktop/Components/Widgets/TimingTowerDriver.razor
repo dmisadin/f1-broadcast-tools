@@ -1,0 +1,125 @@
+@{
+    var teamPrimaryColor = Driver.TeamDetails?.PrimaryColor;
+    var teamSecondaryColor = Driver.TeamDetails?.SecondaryColor;
+}
+
+<div class="driver @(IsSpectated ? "spectated" : null) @(IsOutOfSession ? "out-of-session" : null) @(ShowAdditionalInfo != AdditionalInfoType.None ? "show-additional-info" : null)">
+    <div class="driver-info">
+        <div class="position @(Driver.HasFastestLap ? "has-fastest-lap" : null)">
+            <PositionChangeArrow Delta="PositionChange" />
+            <span>@Driver.Position</span>
+        </div>
+        <div class="team" style="@(IsSpectated ? $"background-color: {teamPrimaryColor}" : null)">
+            <TeamLogo Team="Driver.TeamId" Color="@(IsSpectated ? teamSecondaryColor : teamPrimaryColor)" Game="Game" />
+        </div>
+        <div class="name">
+            @Driver.Name @Driver.VehicleIdx
+        </div>
+        <div class="tyre" style="background-image: url(images/icons/tyres/@(Driver.VisualTyreCompound?.ToLowerInvariant())_empty.svg)">
+            @if (!IsRaceSession && Driver.DriverStatus == DriverStatus.InGarage)
+            {
+                <span class="driver-status"> Pit </span>
+            }
+            else if (!IsRaceSession && Driver.DriverStatus == DriverStatus.OutLap)
+            {
+                <span class="driver-status"> Out </span>
+            }
+            else
+            {
+                @Driver.TyreAge
+            }
+        </div>
+        <div class="additional-info">
+            @switch (ShowAdditionalInfo)
+            {
+                case AdditionalInfoType.PositionsGained:
+                    <div class="positions-gained">
+                        <PositionChangeArrow Delta="Driver.PositionsGained" />
+                        <span>@Math.Abs(Driver.PositionsGained)</span>
+                    </div>
+                    break;
+                case AdditionalInfoType.NumPitStops when Driver.NumPitStops != 0:
+                    <div class="num-pit-stops">
+                        <svg width="68" height="68" viewBox="0 0 68 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M51.6793 60.6565C57.9221 56.5209 62.5162 50.3247 64.6606 43.1481C66.805 35.9715 66.3638 28.2696 63.4139 21.385C60.464
+                                    14.5005 55.1925 8.86984 48.5182 5.47468C41.844 2.07952 34.1904 1.13516 26.8915 2.8062M51.6793 60.6565V48.2171M51.6793
+                                    60.6565H64.1958M16.2332 7.40167C10.0119 11.5525 5.44171 17.7535 3.31736 24.9261C1.193 32.0987 1.64886 39.7893 4.60567
+                                    46.6605C7.56247 53.5318 12.8332 59.1489 19.5012 62.5352C26.1692 65.9215 33.8128 66.8627 41.1027 65.1951M16.2332
+                                    7.40167V19.7842M16.2332 7.40167H3.79841" stroke="currentColor" stroke-width="4"
+                                  stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        @Driver.NumPitStops
+                    </div>
+                    break;
+                case AdditionalInfoType.Penalties when Driver.Penalties != 0:
+                    <div class="penalties">
+                        +@(Driver.Penalties)s
+                    </div>
+                    break;
+                case AdditionalInfoType.Warnings when Driver.Warnings != 0:
+                    <div class="warning">
+                        <svg width="83" height="75" viewBox="0 0 83 75" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M33.0386 7C36.8274 0.437557 46.2106 0.335007 50.1743 6.69238L50.3589 7L79.5747 57.6025C83.4235 64.2691 78.6123
+                                    72.6022 70.9146 72.6025H12.4829C4.78521 72.6022 -0.0260353 64.2691 3.82275 57.6025L33.0386 7Z"
+                                  stroke="currentColor" stroke-width="4" />
+                        </svg>
+                        @Driver.Warnings
+                    </div>
+                    break;
+            }
+        </div>
+    </div>
+
+    <div class="gap">
+        @if (IsRaceSession && Driver.IsInPits && Driver.ResultStatus == ResultStatus.Active)
+        {
+            <span style="color: @teamPrimaryColor">In Pit</span>
+        }
+        else
+        {
+            @Driver.Gap
+        }
+    </div>
+</div>
+
+@code {
+    private const long PositionChangeMilliseconds = 4000;
+
+    [Parameter, EditorRequired]
+    public DriverTimingDetails Driver { get; set; } = default!;
+
+    [Parameter]
+    public bool IsSpectated { get; set; }
+
+    [Parameter]
+    public AdditionalInfoType ShowAdditionalInfo { get; set; }
+
+    [Parameter]
+    public GameYear Game { get; set; } = GameYear.F123;
+
+    [Parameter]
+    public bool IsRaceSession { get; set; }
+
+    private int previousPosition;
+    private int positionDelta;
+    private long positionChangeUntil;
+
+    private int PositionChange => Environment.TickCount64 < positionChangeUntil ? positionDelta : 0;
+
+    private bool IsOutOfSession => Driver.ResultStatus is not (ResultStatus.Active or ResultStatus.Finished);
+
+    protected override void OnParametersSet()
+    {
+        var position = Driver.Position;
+        if (position == previousPosition)
+            return;
+
+        if (previousPosition != 0)
+        {
+            positionDelta = previousPosition - position;
+            positionChangeUntil = Environment.TickCount64 + PositionChangeMilliseconds;
+        }
+
+        previousPosition = position;
+    }
+}

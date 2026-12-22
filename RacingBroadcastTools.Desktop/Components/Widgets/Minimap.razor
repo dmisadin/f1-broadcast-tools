@@ -1,0 +1,31 @@
+@using static System.FormattableString
+@using RacingBroadcastTools.Desktop.Widgets.Minimap
+@inject ITrackImageSizes TrackImages
+
+<div class="minimap">
+    <div class="track" style="@TrackStyle">
+        @foreach (var car in Data.Cars)
+        {
+            <div @key="car.VehicleIdx" class="car" style="@Invariant($"transform: translate({car.X:0.###}%, {car.Y:0.###}%)")">
+                <div class="car-marker" style="background: @car.TeamColor"></div>
+            </div>
+        }
+        <img src="@($"images/tracks/{(int)Data.TrackId}.svg")" alt="" class="track-image">
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public MinimapViewModel Data { get; set; } = default!;
+
+    private string TrackStyle
+    {
+        get
+        {
+            var aspectRatio = TrackImages.Get(Data.TrackId).AspectRatio;
+            var width = aspectRatio >= 1 ? 100 : 100 * aspectRatio;
+            var height = aspectRatio >= 1 ? 100 / aspectRatio : 100;
+            return Invariant($"width: {width:0.##}%; height: {height:0.##}%");
+        }
+    }
+}

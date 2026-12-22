@@ -1,0 +1,66 @@
+@using RacingBroadcastTools.Desktop.Components.Game.TeamLogos
+
+<team-logo>
+    @if (Game == GameYear.F123)
+    {
+        <f1-23-team-logo class="logo">@RenderLogo(F123Logo(Team))</f1-23-team-logo>
+    }
+    else
+    {
+        <f1-25-team-logo class="logo">@RenderLogo(F125Logo(Team))</f1-25-team-logo>
+    }
+</team-logo>
+
+@code {
+    private sealed record LogoMapping(string Tag, Type Component, bool UsesColor);
+
+    [Parameter]
+    public Team Team { get; set; }
+
+    [Parameter]
+    public string? Color { get; set; }
+
+    [Parameter]
+    public GameYear Game { get; set; } = GameYear.F125;
+
+    private RenderFragment? RenderLogo(LogoMapping? logo) => logo is null ? null : builder =>
+    {
+        builder.OpenElement(0, logo.Tag);
+        builder.AddAttribute(1, "class", "logo");
+        builder.OpenComponent(2, logo.Component);
+        if (logo.UsesColor)
+            builder.AddComponentParameter(3, nameof(TeamLogoBase.Color), Color);
+        builder.CloseComponent();
+        builder.CloseElement();
+    };
+
+    private static LogoMapping? F125Logo(Team team) => team switch
+    {
+        Team.Mercedes => new("mercedes-logo", typeof(MercedesLogo), false),
+        Team.Ferrari => new("ferrari-logo", typeof(FerrariLogo), false),
+        Team.RedBullRacing => new("red-bull-racing-logo", typeof(RedBullRacingLogo), false),
+        Team.Williams => new("williams-logo", typeof(WilliamsLogo), true),
+        Team.AstonMartin => new("aston-martin-logo", typeof(AstonMartinLogo), false),
+        Team.Alpine => new("alpine-logo", typeof(AlpineLogo), true),
+        Team.AlphaTauri => new("racing-bulls-logo", typeof(RacingBullsLogo), false),
+        Team.Haas => new("haas-logo", typeof(HaasLogo), true),
+        Team.McLaren => new("mclaren-logo", typeof(McLarenLogo), true),
+        Team.AlfaRomeo => new("sauber-logo", typeof(SauberLogo), false),
+        _ => null,
+    };
+
+    private static LogoMapping? F123Logo(Team team) => team switch
+    {
+        Team.Mercedes => new("mercedes-logo", typeof(MercedesLogo), true),
+        Team.Ferrari => new("ferrari-logo", typeof(FerrariLogo), true),
+        Team.RedBullRacing => new("red-bull-racing-logo", typeof(RedBullRacingLogo), true),
+        Team.Williams => new("williams-logo", typeof(WilliamsLogo), true),
+        Team.AstonMartin => new("aston-martin-logo", typeof(AstonMartinLogo), true),
+        Team.Alpine => new("alpine-logo", typeof(AlpineLogo), true),
+        Team.AlphaTauri => new("alphatauri-logo", typeof(AlphaTauriLogo), true),
+        Team.Haas => new("haas-logo", typeof(HaasLogo), true),
+        Team.McLaren => new("mclaren-logo", typeof(McLarenLogo), true),
+        Team.AlfaRomeo => new("alfa-romeo-logo", typeof(AlfaRomeoLogo), true),
+        _ => null,
+    };
+}
