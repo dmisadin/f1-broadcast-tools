@@ -44,7 +44,7 @@ namespace RacingBroadcastTools.Telemetry.F1.F123
                                     LobbyInfoHandler lobbyInfoHandler,
                                     SessionHistoryHandler sessionHistoryHandler,
                                     ILogger<F123TelemetryClient> logger)
-            : base(20777, PacketFormat.F123, logger)
+            : base(TelemetryPorts.Default, PacketFormat.F123, logger)
         {
             _motionHandler = motionHandler;
             _sessionHandler = sessionHandler;

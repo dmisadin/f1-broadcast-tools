@@ -1,4 +1,5 @@
-﻿using RacingBroadcastTools.Application.Widgets.SessionEvents;
+﻿using Microsoft.Extensions.DependencyInjection;
+using RacingBroadcastTools.Application.Widgets.SessionEvents;
 using RacingBroadcastTools.Domain.Telemetry.Event;
 using RacingBroadcastTools.Telemetry.F1.Common;
 using RacingBroadcastTools.Telemetry.F1.F123.ModelFactories;
@@ -9,11 +10,11 @@ namespace RacingBroadcastTools.Telemetry.F1.F123.Handlers
     // This should be a stateless handler, just send data to client
     public class EventsHandler : GenericHandler<EventPacket, Event>
     {
-        private readonly ISessionEventService sessionEventService;
+        private readonly IServiceScopeFactory scopeFactory;
 
-        public EventsHandler(ISessionEventService sessionEventService) 
-        { 
-            this.sessionEventService = sessionEventService;
+        public EventsHandler(IServiceScopeFactory scopeFactory)
+        {
+            this.scopeFactory = scopeFactory;
         }
 
         protected override IModelFactory<EventPacket, Event> ModelFactory => new EventModelFactory();
@@ -23,6 +24,9 @@ namespace RacingBroadcastTools.Telemetry.F1.F123.Handlers
             var eventModel = ModelFactory.ToModel(packet);
             if (!EventCodes.EnabledEvents.Contains(eventModel.EventStringCode))
                 return;
+
+            using var scope = scopeFactory.CreateScope();
+            var sessionEventService = scope.ServiceProvider.GetRequiredService<ISessionEventService>();
 
             switch (eventModel.EventDetails.Details)
             {

@@ -44,7 +44,7 @@ namespace RacingBroadcastTools.Telemetry.F1.F125
                                     LobbyInfoHandler lobbyInfoHandler,
                                     SessionHistoryHandler sessionHistoryHandler,
                                     ILogger<F125TelemetryClient> logger)
-            : base(20777, PacketFormat.F125, logger)
+            : base(TelemetryPorts.Default, PacketFormat.F125, logger)
         {
             _motionHandler = motionHandler;
             _sessionHandler = sessionHandler;
