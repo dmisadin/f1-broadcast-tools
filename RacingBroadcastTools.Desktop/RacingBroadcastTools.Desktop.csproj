@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Remove="System.Windows.Forms" />
+    <Using Remove="System.Drawing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\RacingBroadcastTools.Application\RacingBroadcastTools.Application.csproj" />
+    <ProjectReference Include="..\RacingBroadcastTools.Domain\RacingBroadcastTools.Domain.csproj" />
+    <ProjectReference Include="..\RacingBroadcastTools.Infrastructure\RacingBroadcastTools.Infrastructure.csproj" />
+    <ProjectReference Include="..\RacingBroadcastTools.Telemetry\RacingBroadcastTools.Telemetry.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+
+  <!-- Microsoft.AspNetCore.App.Internal.Assets only adds blazor.web.js when OutputType is Exe; this app is WinExe. -->
+  <Target Name="AddBlazorFrameworkAssetsForWinExe" AfterTargets="_AddBlazorFrameworkStaticWebAssets" Condition="'$(OutputType)' != 'Exe'">
+    <ItemGroup>
+      <_WinExeFrameworkAssetCandidate Include="$(BlazorFrameworkStaticWebAssetRoot)\blazor.web.js" RelativePath="_framework/blazor.web.js" />
+    </ItemGroup>
+
+    <DefineStaticWebAssets CandidateAssets="@(_WinExeFrameworkAssetCandidate)"
+                           ContentRoot="$(BlazorFrameworkStaticWebAssetRoot)"
+                           SourceId="$(PackageId)"
+                           SourceType="Discovered"
+                           AssetKind="All"
+                           AssetMode="CurrentProject"
+                           AssetRole="Primary"
+                           FingerprintCandidates="true"
+                           BasePath="$(StaticWebAssetBasePath)">
+      <Output TaskParameter="Assets" ItemName="_WinExeFrameworkAsset" />
+    </DefineStaticWebAssets>
+
+    <DefineStaticWebAssetEndpoints CandidateAssets="@(_WinExeFrameworkAsset)"
+                                   ExistingEndpoints=""
+                                   ContentTypeMappings="@(StaticWebAssetContentTypeMapping)">
+      <Output TaskParameter="Endpoints" ItemName="_WinExeFrameworkAssetEndpoint" />
+    </DefineStaticWebAssetEndpoints>
+
+    <ItemGroup>
+      <StaticWebAsset Include="@(_WinExeFrameworkAsset)" />
+      <StaticWebAssetEndpoint Include="@(_WinExeFrameworkAssetEndpoint)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

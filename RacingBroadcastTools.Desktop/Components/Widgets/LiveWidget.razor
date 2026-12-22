@@ -1,0 +1,73 @@
+@typeparam TViewModel where TViewModel : class
+@implements IAsyncDisposable
+@inject IWidgetFeed<TViewModel> Feed
+@inject ILogger<LiveWidget<TViewModel>> Logger
+
+@if (frame.Data is { } data)
+{
+    @ChildContent(data)
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public RenderFragment<TViewModel> ChildContent { get; set; } = default!;
+
+    [Parameter]
+    public bool UseDemoData { get; set; }
+
+    [Parameter]
+    public TimeSpan Interval { get; set; } = TimeSpan.FromMilliseconds(50);
+
+    private readonly CancellationTokenSource stopping = new();
+    private WidgetFrame<TViewModel> frame = WidgetFrame<TViewModel>.Empty;
+
+    protected override void OnInitialized() => frame = Read();
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+            _ = PumpAsync(stopping.Token);
+    }
+
+    private async Task PumpAsync(CancellationToken cancellationToken)
+    {
+        using var timer = new PeriodicTimer(Interval);
+
+        while (await WaitForTickAsync(timer, cancellationToken))
+        {
+            try
+            {
+                await InvokeAsync(() =>
+                {
+                    frame = Read();
+                    StateHasChanged();
+                });
+            }
+            catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                Logger.LogWarning(ex, "Failed to refresh widget {Widget}", typeof(TViewModel).Name);
+            }
+        }
+    }
+
+    private WidgetFrame<TViewModel> Read() => UseDemoData ? Feed.Demo() : Feed.Current();
+
+    private static async Task<bool> WaitForTickAsync(PeriodicTimer timer, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await timer.WaitForNextTickAsync(cancellationToken);
+        }
+        catch (OperationCanceledException)
+        {
+            return false;
+        }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        stopping.Cancel();
+        stopping.Dispose();
+        return ValueTask.CompletedTask;
+    }
+}

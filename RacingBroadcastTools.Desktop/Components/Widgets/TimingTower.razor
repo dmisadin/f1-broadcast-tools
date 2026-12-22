@@ -1,0 +1,48 @@
+<div class="timing-tower">
+    <TimingTowerSessionDetails CurrentLap="Data.CurrentLap"
+                               TotalLaps="Data.TotalLaps"
+                               SectorYellowFlags="Data.SectorYellowFlags"
+                               SafetyCarStatus="Data.SafetyCarStatus"
+                               IsRaceSession="Data.IsRaceSession"
+                               IsSessionFinished="Data.IsSessionFinished"
+                               SessionTimeLeft="@Data.SessionTimeLeft" />
+
+    <div class="driver-timing-details-container">
+        @foreach (var driver in Data.DriverTimingDetails)
+        {
+            <TimingTowerDriver @key="driver.VehicleIdx"
+                               Driver="driver"
+                               IsSpectated="driver.VehicleIdx == Data.SpectatorCarIdx"
+                               ShowAdditionalInfo="AdditionalInfo"
+                               Game="Data.GameYear"
+                               IsRaceSession="Data.IsRaceSession" />
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public TimingTowerViewModel Data { get; set; } = default!;
+
+    private AdditionalInfoType AdditionalInfo
+    {
+        get
+        {
+            var flags = Data.ShowAdditionalInfo;
+
+            if (!Data.IsRaceSession)
+                return AdditionalInfoType.None;
+
+            if (flags.HasFlag(AdditionalInfoType.PositionsGained))
+                return AdditionalInfoType.PositionsGained;
+            if (flags.HasFlag(AdditionalInfoType.NumPitStops))
+                return AdditionalInfoType.NumPitStops;
+            if (flags.HasFlag(AdditionalInfoType.Penalties))
+                return AdditionalInfoType.Penalties;
+            if (flags.HasFlag(AdditionalInfoType.Warnings))
+                return AdditionalInfoType.Warnings;
+
+            return AdditionalInfoType.None;
+        }
+    }
+}

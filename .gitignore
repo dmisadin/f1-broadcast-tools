@@ -47,6 +47,7 @@ bin/
 obj/
 .vs/
 .vscode/
+*.user
 
 *.pdf
 *.doc

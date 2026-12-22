@@ -1,0 +1,89 @@
+.viewport {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    outline: none;
+    user-select: none;
+}
+
+.viewport.editing {
+    background: rgba(6, 8, 14, 0.45);
+}
+
+.stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1920px;
+    height: 1080px;
+    transform-origin: 0 0;
+}
+
+.widget {
+    position: absolute;
+}
+
+.editing .widget {
+    cursor: grab;
+    touch-action: none;
+    outline: 2px dashed rgba(255, 255, 255, 0.75);
+    outline-offset: 6px;
+    border-radius: 4px;
+}
+
+.editing .widget.dragging {
+    cursor: grabbing;
+    outline-color: #39DF92;
+}
+
+.editing .widget-content {
+    pointer-events: none;
+}
+
+.widget-label {
+    position: absolute;
+    left: 0;
+    top: -48px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: rgba(15, 17, 23, 0.85);
+    color: #fff;
+    font: 600 18px "Segoe UI", sans-serif;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.edit-bar {
+    position: fixed;
+    top: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 12px 14px 12px 20px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: #151821;
+    color: #e8eaf0;
+    font: 15px "Segoe UI", sans-serif;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+
+.edit-bar kbd {
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font: inherit;
+    font-size: 13px;
+}
+
+.edit-bar button {
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 8px;
+    background: #39DF92;
+    color: #0b0d12;
+    font: 700 14px "Segoe UI", sans-serif;
+    cursor: pointer;
+}

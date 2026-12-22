@@ -1,0 +1,226 @@
+@page "/"
+@using RacingBroadcastTools.Telemetry.GameSwitch
+@using static System.FormattableString
+@implements IDisposable
+@inject IOverlayLayout OverlayLayout
+@inject IDemoDataOptions DemoData
+@inject IGameManager Telemetry
+@inject IClipboardService Clipboard
+
+<PageTitle>Racing Broadcast Tools</PageTitle>
+
+<div class="page">
+    <header>
+        <div>
+            <h1>Racing Broadcast Tools</h1>
+            <p class="subtitle">C# + Blazor proof of concept: no Angular, no Electron</p>
+        </div>
+        <span class="status @StatusCssClass">@StatusText</span>
+    </header>
+
+    @if (telemetry.State is TelemetryListenerState.PortInUse or TelemetryListenerState.Failed)
+    {
+        <section class="alert">
+            <div class="row-text">
+                @if (telemetry.State == TelemetryListenerState.PortInUse)
+                {
+                    <strong>UDP port @telemetry.Port is in use by another app</strong>
+                    <span>Only one app can receive the game's telemetry. Close the other app (for example the Api or Electron version of Racing Broadcast Tools), then retry.</span>
+                }
+                else
+                {
+                    <strong>Telemetry failed to start</strong>
+                    <span>@telemetry.Error</span>
+                }
+                @if (retryFailed)
+                {
+                    <small>Still unavailable.</small>
+                }
+            </div>
+            <button class="secondary" @onclick="RetryTelemetry">Retry</button>
+        </section>
+    }
+
+    <section class="preview">
+        <div class="preview-bar">
+            <div class="row-text">
+                <strong>Preview</strong>
+                <small>Shows demo data. Off by default because it repaints continuously and keeps the GPU busy.</small>
+            </div>
+            <div class="actions wrap">
+                @foreach (var widget in WidgetCatalog.All)
+                {
+                    <button class="@(showPreview && previewKey == widget.Key ? "primary" : "secondary")" @onclick="() => ShowPreview(widget.Key)">
+                        @widget.DisplayName
+                    </button>
+                }
+                <button class="secondary" disabled="@(!showPreview)" @onclick="() => showPreview = false">Hide</button>
+            </div>
+        </div>
+
+        @if (showPreview && WidgetCatalog.Find(previewKey) is { } preview)
+        {
+            var scale = PreviewScale(preview);
+            <div class="preview-body">
+                <div class="preview-frame" style="@Invariant($"width: {preview.Width * scale:0.#}px; height: {preview.Height * scale:0.#}px;")">
+                    <div class="preview-stage" style="@Invariant($"width: {preview.Width}px; height: {preview.Height}px; transform: scale({scale:0.###});")">
+                        <WidgetView Key="@preview.Key" UseDemoData="true" />
+                    </div>
+                </div>
+            </div>
+        }
+    </section>
+
+    <div class="grid">
+        <section class="card">
+            <h2>In-game overlay</h2>
+            <p class="hint">A transparent, click-through window on top of the game. Works with windowed and borderless fullscreen.</p>
+
+            @foreach (var widget in OverlayLayout.Widgets)
+            {
+                <div class="row">
+                    <div class="row-text">
+                        <strong>@widget.Descriptor.DisplayName</strong>
+                        <small>x @widget.X · y @widget.Y · @widget.Width × @widget.Height</small>
+                    </div>
+                    <div class="actions">
+                        <div class="stepper" title="Scale">
+                            <button class="secondary" disabled="@(widget.Scale <= WidgetScale.Min)"
+                                    @onclick="() => OverlayLayout.SetScale(widget.Key, widget.Scale - WidgetScale.Step)">−</button>
+                            <span>@widget.Scale%</span>
+                            <button class="secondary" disabled="@(widget.Scale >= WidgetScale.Max)"
+                                    @onclick="() => OverlayLayout.SetScale(widget.Key, widget.Scale + WidgetScale.Step)">+</button>
+                        </div>
+                        <button class="secondary" @onclick="() => OverlayLayout.Reset(widget.Key)">Reset</button>
+                        <button class="@(widget.IsVisible ? "secondary" : "primary")"
+                                @onclick="() => OverlayLayout.SetVisible(widget.Key, !widget.IsVisible)">
+                            @(widget.IsVisible ? "Hide" : "Show on screen")
+                        </button>
+                    </div>
+                </div>
+            }
+
+            <button class="primary wide" disabled="@(!OverlayLayout.AnyVisible)" @onclick="() => OverlayLayout.SetEditing(true)">
+                Edit layout
+            </button>
+        </section>
+
+        <section class="card">
+            <h2>OBS Browser Sources</h2>
+            <p class="hint">Add a Browser Source in OBS with this URL and size. The background is transparent, and the size follows the scale set for the in-game overlay.</p>
+
+            @foreach (var source in ObsSources)
+            {
+                <div class="row">
+                    <div class="row-text">
+                        <strong>@source.Name</strong>
+                        <code>@source.Url</code>
+                        <small>@source.Size</small>
+                    </div>
+                    <div class="actions">
+                        <button class="secondary" @onclick="() => CopyAsync(source.Url)">
+                            @(copiedUrl == source.Url ? "Copied" : "Copy URL")
+                        </button>
+                    </div>
+                </div>
+            }
+        </section>
+
+        <section class="card wide">
+            <h2>Data</h2>
+            <label class="toggle">
+                <input type="checkbox" checked="@DemoData.IsEnabled" @onchange="OnDemoDataChanged" />
+                <span>Show demo data on the overlay and OBS sources while the game isn't sending telemetry</span>
+            </label>
+        </section>
+    </div>
+</div>
+
+@code {
+    private sealed record ObsSource(string Name, string Url, string Size);
+
+    private const double PreviewMaxWidth = 766;
+    private const double PreviewMaxHeight = 540;
+
+    private IEnumerable<ObsSource> ObsSources => OverlayLayout.Widgets
+        .Select(widget => new ObsSource(widget.Descriptor.DisplayName, DesktopEndpoints.Widget(widget.Key), $"{widget.Width} × {widget.Height}"))
+        .Append(new ObsSource("Full overlay (same layout as in-game)", DesktopEndpoints.Overlay, $"{WidgetCatalog.StageWidth} × {WidgetCatalog.StageHeight}"));
+
+    private TelemetryStatus telemetry = TelemetryStatus.Stopped;
+    private bool retryFailed;
+    private bool showPreview;
+    private string previewKey = WidgetCatalog.All[0].Key;
+    private string? copiedUrl;
+
+    private string StatusText => telemetry.State switch
+    {
+        TelemetryListenerState.Receiving => $"Live telemetry · {GameName(telemetry.Format)}",
+        TelemetryListenerState.Listening => $"Waiting for telemetry · UDP {telemetry.Port}",
+        TelemetryListenerState.PortInUse => $"UDP port {telemetry.Port} in use",
+        TelemetryListenerState.Failed => "Telemetry failed to start",
+        _ => "Telemetry stopped",
+    };
+
+    private string StatusCssClass => telemetry.State switch
+    {
+        TelemetryListenerState.Receiving => "live",
+        TelemetryListenerState.PortInUse or TelemetryListenerState.Failed => "error",
+        _ => "idle",
+    };
+
+    protected override void OnInitialized()
+    {
+        OverlayLayout.Changed += OnStateChanged;
+        DemoData.Changed += OnStateChanged;
+        Telemetry.StatusChanged += OnTelemetryChanged;
+        telemetry = Telemetry.Status;
+    }
+
+    private static double PreviewScale(WidgetDescriptor widget) =>
+        Math.Min(1, Math.Min(PreviewMaxWidth / widget.Width, PreviewMaxHeight / widget.Height));
+
+    private void ShowPreview(string key)
+    {
+        previewKey = key;
+        showPreview = true;
+    }
+
+    private static string GameName(PacketFormat? format) =>
+        format is { } value ? $"F1 {(int)value % 100}" : "F1";
+
+    private void RetryTelemetry()
+    {
+        retryFailed = !Telemetry.Retry();
+        telemetry = Telemetry.Status;
+    }
+
+    private void OnDemoDataChanged(ChangeEventArgs args) => DemoData.SetEnabled(args.Value is true);
+
+    private async Task CopyAsync(string url)
+    {
+        await Clipboard.SetTextAsync(url);
+        copiedUrl = url;
+        StateHasChanged();
+
+        await Task.Delay(TimeSpan.FromSeconds(1.5));
+        if (copiedUrl == url)
+            copiedUrl = null;
+    }
+
+    private void OnTelemetryChanged() => _ = InvokeAsync(() =>
+    {
+        telemetry = Telemetry.Status;
+        if (telemetry.State is not (TelemetryListenerState.PortInUse or TelemetryListenerState.Failed))
+            retryFailed = false;
+        StateHasChanged();
+    });
+
+    private void OnStateChanged() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        OverlayLayout.Changed -= OnStateChanged;
+        DemoData.Changed -= OnStateChanged;
+        Telemetry.StatusChanged -= OnTelemetryChanged;
+    }
+}

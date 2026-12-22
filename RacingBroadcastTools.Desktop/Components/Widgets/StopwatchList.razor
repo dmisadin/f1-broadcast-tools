@@ -1,0 +1,80 @@
+@using static System.FormattableString
+
+<div class="stopwatch-list">
+    @foreach (var slot in slots)
+    {
+        <div @key="slot.Id" class="@(slot.IsFading ? "slot fading" : "slot")" style="@Invariant($"transform: translateX({slot.Index * SlotStrideRem}rem)")">
+            <div class="slot-content">
+                <Stopwatch Car="slot.Entry.Car"
+                           Driver="slot.Entry.Driver"
+                           Game="Data.Model.GameYear"
+                           FastestLap="Data.Model.FastestLap"
+                           SecondFastestLap="Data.Model.SecondFastestLap"
+                           HoldLapResult="true" />
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private const int SlotStrideRem = 21;
+    private const long LeaveMilliseconds = 700;
+
+    private sealed class Slot
+    {
+        public required long Id { get; init; }
+        public required byte VehicleIdx { get; init; }
+        public required StopwatchEntry Entry { get; set; }
+        public int Index { get; set; }
+        public long? LeavingSince { get; set; }
+        public bool IsFading { get; set; }
+    }
+
+    [Parameter, EditorRequired]
+    public StopwatchListView Data { get; set; } = default!;
+
+    private readonly List<Slot> slots = [];
+    private long nextId;
+
+    protected override void OnParametersSet()
+    {
+        var now = Environment.TickCount64;
+        slots.RemoveAll(slot => slot.LeavingSince is { } since && now - since >= LeaveMilliseconds);
+
+        var incoming = Data.Cars;
+        StartLeaving(incoming.Select(entry => entry.Car.VehicleIdx).ToHashSet(), now);
+
+        for (var index = 0; index < incoming.Count; index++)
+        {
+            var entry = incoming[index];
+            var slot = slots.Find(candidate => candidate.LeavingSince is null && candidate.VehicleIdx == entry.Car.VehicleIdx);
+            if (slot is null)
+            {
+                slot = new Slot { Id = nextId++, VehicleIdx = entry.Car.VehicleIdx, Entry = entry };
+                slots.Add(slot);
+            }
+
+            slot.Entry = entry;
+            slot.Index = index;
+        }
+    }
+
+    private void StartLeaving(HashSet<byte> incoming, long now)
+    {
+        var active = slots.Where(slot => slot.LeavingSince is null).OrderBy(slot => slot.Index).ToList();
+        var leavingFront = active.TakeWhile(slot => !incoming.Contains(slot.VehicleIdx)).Count();
+
+        for (var position = 0; position < active.Count; position++)
+        {
+            var slot = active[position];
+            if (incoming.Contains(slot.VehicleIdx))
+                continue;
+
+            slot.LeavingSince = now;
+            if (position < leavingFront)
+                slot.Index -= leavingFront;
+            else
+                slot.IsFading = true;
+        }
+    }
+}

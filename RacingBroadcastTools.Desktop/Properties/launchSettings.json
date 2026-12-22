@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "RacingBroadcastTools.Desktop": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development"
+      }
+    }
+  }
+}

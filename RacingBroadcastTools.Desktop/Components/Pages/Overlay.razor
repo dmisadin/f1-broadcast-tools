@@ -1,0 +1,161 @@
+@page "/overlay"
+@layout BareLayout
+@implements IDisposable
+@inject IOverlayLayout OverlayLayout
+@using static System.FormattableString
+
+<PageTitle>Overlay</PageTitle>
+
+<div class="viewport @(IsEditing ? "editing" : null)" tabindex="-1" @ref="viewport"
+     @onpointermove="MoveHandler" @onpointerup="UpHandler" @onpointerleave="UpHandler" @onkeydown="KeyHandler">
+    <div class="stage" style="@StageStyle">
+        @foreach (var placement in OverlayLayout.Widgets.Where(widget => widget.IsVisible))
+        {
+            <div @key="placement.Key" class="widget @(drag?.Key == placement.Key ? "dragging" : null)"
+                 style="@PlacementStyle(placement)" @onpointerdown="DownHandler(placement)" @onwheel="WheelHandler(placement)">
+                <div class="widget-content" style="zoom: @WidgetScale.ToCss(placement.Scale)">
+                    <WidgetView Key="@placement.Key" />
+                </div>
+                @if (IsEditing)
+                {
+                    <div class="widget-label">@placement.Descriptor.DisplayName · @placement.X, @placement.Y · @placement.Scale%</div>
+                }
+            </div>
+        }
+    </div>
+
+    @if (IsEditing)
+    {
+        <div class="edit-bar">
+            <span>Drag widgets to move them, scroll over a widget to resize it. <kbd>Esc</kbd> to finish.</span>
+            <button @onclick="FinishEditing">Done</button>
+        </div>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "editable")]
+    public bool? Editable { get; set; }
+
+    [SupplyParameterFromQuery(Name = "vw")]
+    public double? ViewportWidth { get; set; }
+
+    [SupplyParameterFromQuery(Name = "vh")]
+    public double? ViewportHeight { get; set; }
+
+    private const double WheelStepThreshold = 50;
+
+    private sealed record DragState(string Key, double PointerX, double PointerY, int StartX, int StartY);
+
+    private ElementReference viewport;
+    private DragState? drag;
+    private bool focusedForEditing;
+    private double wheelDelta;
+
+    private bool IsEditing => Editable == true && OverlayLayout.IsEditing;
+
+    private double Width => ViewportWidth ?? WidgetCatalog.StageWidth;
+
+    private double Height => ViewportHeight ?? WidgetCatalog.StageHeight;
+
+    private double Scale => Math.Min(Width / WidgetCatalog.StageWidth, Height / WidgetCatalog.StageHeight);
+
+    private string StageStyle
+    {
+        get
+        {
+            var scale = Scale;
+            var offsetX = (Width - WidgetCatalog.StageWidth * scale) / 2;
+            var offsetY = (Height - WidgetCatalog.StageHeight * scale) / 2;
+            return Invariant($"transform: translate({offsetX:0.##}px, {offsetY:0.##}px) scale({scale:0.####});");
+        }
+    }
+
+    private EventCallback<PointerEventArgs> MoveHandler => drag is null ? default : Callback<PointerEventArgs>(Drag);
+
+    private EventCallback<PointerEventArgs> UpHandler => IsEditing ? Callback<PointerEventArgs>(EndDrag) : default;
+
+    private EventCallback<KeyboardEventArgs> KeyHandler => IsEditing ? Callback<KeyboardEventArgs>(OnKeyDown) : default;
+
+    private EventCallback<PointerEventArgs> DownHandler(WidgetPlacement placement) =>
+        IsEditing ? Callback<PointerEventArgs>(args => BeginDrag(args, placement)) : default;
+
+    private EventCallback<WheelEventArgs> WheelHandler(WidgetPlacement placement) =>
+        IsEditing ? Callback<WheelEventArgs>(args => Resize(args, placement.Key)) : default;
+
+    private EventCallback<TArgs> Callback<TArgs>(Action<TArgs> handler) => EventCallback.Factory.Create(this, handler);
+
+    private static string PlacementStyle(WidgetPlacement placement) =>
+        Invariant($"left: {placement.X}px; top: {placement.Y}px; width: {placement.Width}px; height: {placement.Height}px;");
+
+    protected override void OnInitialized() => OverlayLayout.Changed += OnLayoutChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!IsEditing)
+        {
+            focusedForEditing = false;
+            drag = null;
+            return;
+        }
+
+        if (!focusedForEditing)
+        {
+            focusedForEditing = true;
+            await viewport.FocusAsync();
+        }
+    }
+
+    private void OnLayoutChanged() => _ = InvokeAsync(StateHasChanged);
+
+    private void BeginDrag(PointerEventArgs args, WidgetPlacement placement)
+    {
+        if (args.Button != 0)
+            return;
+
+        drag = new DragState(placement.Key, args.ClientX, args.ClientY, placement.X, placement.Y);
+    }
+
+    private void Drag(PointerEventArgs args)
+    {
+        if (drag is null)
+            return;
+
+        var scale = Scale;
+        var x = drag.StartX + (args.ClientX - drag.PointerX) / scale;
+        var y = drag.StartY + (args.ClientY - drag.PointerY) / scale;
+        OverlayLayout.MoveTo(drag.Key, (int)Math.Round(x), (int)Math.Round(y));
+    }
+
+    private void EndDrag(PointerEventArgs _) => drag = null;
+
+    private void Resize(WheelEventArgs args, string key)
+    {
+        if (Math.Sign(args.DeltaY) != Math.Sign(wheelDelta))
+            wheelDelta = 0;
+
+        wheelDelta += args.DeltaY;
+        if (Math.Abs(wheelDelta) < WheelStepThreshold)
+            return;
+
+        var direction = Math.Sign(wheelDelta);
+        wheelDelta = 0;
+
+        if (OverlayLayout.Find(key) is { } placement)
+            OverlayLayout.SetScale(key, placement.Scale - direction * WidgetScale.Step);
+    }
+
+    private void OnKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key is "Escape" or "Enter")
+            FinishEditing();
+    }
+
+    private void FinishEditing()
+    {
+        drag = null;
+        OverlayLayout.SetEditing(false);
+    }
+
+    public void Dispose() => OverlayLayout.Changed -= OnLayoutChanged;
+}
