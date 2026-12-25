@@ -18,7 +18,7 @@
     height: var(--navigation-size);
 
     display: grid;
-    grid-template-columns: 20px 1fr 32px;
+    grid-template-columns: 20px 1fr;
     column-gap: .5rem;
     align-items: center;
 
@@ -76,18 +76,4 @@
     text-wrap: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-}
-
-.play-button {
-    width: 100%;
-    height: 100%;
-    font-size: var(--font-size-m);
-    cursor: pointer;
-    border-radius: 50%;
-    align-content: center;
-    text-align: center;
-}
-
-.play-button:hover {
-    background-color: var(--color-bg-hover);
 }
