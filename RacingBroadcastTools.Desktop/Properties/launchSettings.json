@@ -1,9 +1,18 @@
 {
   "profiles": {
-    "RacingBroadcastTools.Desktop": {
+    "Desktop (Blazor)": {
       "commandName": "Project",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Desktop__Frontend": "Blazor"
+      }
+    },
+    "Server only (Blazor)": {
+      "commandName": "Project",
+      "commandLineArgs": "--headless",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Desktop__Frontend": "Blazor"
       }
     }
   }

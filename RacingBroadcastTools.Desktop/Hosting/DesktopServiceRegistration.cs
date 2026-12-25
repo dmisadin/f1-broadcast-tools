@@ -9,7 +9,6 @@ using RacingBroadcastTools.Application.Widgets.Stopwatch;
 using RacingBroadcastTools.Application.Widgets.Stopwatch.Models;
 using RacingBroadcastTools.Application.Widgets.TimingTower;
 using RacingBroadcastTools.Application.Widgets.TimingTower.Models;
-using RacingBroadcastTools.Desktop.Shell;
 using RacingBroadcastTools.Desktop.Widgets;
 using RacingBroadcastTools.Desktop.Widgets.Minimap;
 using RacingBroadcastTools.Desktop.Widgets.Stopwatches;
@@ -18,7 +17,7 @@ namespace RacingBroadcastTools.Desktop.Hosting;
 
 public static class DesktopServiceRegistration
 {
-    public static IServiceCollection AddDesktop(this IServiceCollection services)
+    public static IServiceCollection AddBlazorWidgets(this IServiceCollection services)
     {
         services.AddSingleton<IWidgetEventBroadcaster, NullWidgetEventBroadcaster>();
         services.AddSingleton<IDriverDetailsBroadcaster, NullDriverDetailsBroadcaster>();
@@ -38,12 +37,6 @@ public static class DesktopServiceRegistration
         services.AddTransient<IWidget<StopwatchListViewModel>, StopwatchListWidget>();
         services.AddTransient<IWidget<StopwatchListView>, StopwatchListViewWidget>();
         services.AddSingleton<IDemoDataProvider<StopwatchListView>, StopwatchListViewDemoData>();
-
-        services.AddSingleton<UiDispatcher>();
-        services.AddSingleton<IUiDispatcher>(provider => provider.GetRequiredService<UiDispatcher>());
-        services.AddSingleton<IClipboardService, ClipboardService>();
-        services.AddSingleton<IWebViewEnvironmentProvider, WebViewEnvironmentProvider>();
-        services.AddSingleton<OverlayWindowController>();
 
         return services;
     }

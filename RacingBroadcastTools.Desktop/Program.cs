@@ -1,63 +1,37 @@
 using System.Globalization;
-using System.Windows.Forms;
 using RacingBroadcastTools.Desktop.Hosting;
-using RacingBroadcastTools.Desktop.Shell;
-using WinFormsApplication = System.Windows.Forms.Application;
 
 namespace RacingBroadcastTools.Desktop;
 
 internal static class Program
 {
-    [STAThread]
-    private static void Main(string[] args)
+    private const string HeadlessSwitch = "--headless";
+
+    private static int Main(string[] args)
     {
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
         CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.InvariantCulture;
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
 
-        WinFormsApplication.SetHighDpiMode(HighDpiMode.PerMonitorV2);
-        WinFormsApplication.EnableVisualStyles();
-        WinFormsApplication.SetCompatibleTextRenderingDefault(false);
-
-        WebApplication web;
-        try
-        {
-            web = DesktopWebHost.Build(args);
-        }
-        catch (Exception ex)
-        {
-            ShowStartupError(ex);
-            return;
-        }
-
-        var services = web.Services;
-        using var mainForm = new MainForm(services.GetRequiredService<IWebViewEnvironmentProvider>());
-        services.GetRequiredService<UiDispatcher>().Attach(SynchronizationContext.Current!);
+        var headless = args.Contains(HeadlessSwitch, StringComparer.OrdinalIgnoreCase);
+        var hostArgs = args.Where(arg => !string.Equals(arg, HeadlessSwitch, StringComparison.OrdinalIgnoreCase)).ToArray();
 
         try
         {
-            Task.Run(() => web.StartAsync()).GetAwaiter().GetResult();
+            using var web = DesktopWebHost.Build(hostArgs, launchShell: !headless);
+            web.Run();
+            return 0;
         }
         catch (Exception ex)
         {
-            ShowStartupError(ex);
-            return;
+            var message = $"Racing Broadcast Tools could not start.\n\n{ex.Message}";
+            if (headless)
+                Console.Error.WriteLine(message);
+            else
+                ErrorDialog.Show(message);
+
+            return 1;
         }
-
-        var overlayController = services.GetRequiredService<OverlayWindowController>();
-        overlayController.Start();
-
-        WinFormsApplication.Run(mainForm);
-
-        overlayController.Dispose();
-        Task.Run(async () =>
-        {
-            await web.StopAsync(TimeSpan.FromSeconds(3));
-            await web.DisposeAsync();
-        }).Wait(TimeSpan.FromSeconds(5));
     }
-
-    private static void ShowStartupError(Exception ex) =>
-        MessageBox.Show($"Racing Broadcast Tools could not start.\n\n{ex.Message}", "Racing Broadcast Tools", MessageBoxButtons.OK, MessageBoxIcon.Error);
 }

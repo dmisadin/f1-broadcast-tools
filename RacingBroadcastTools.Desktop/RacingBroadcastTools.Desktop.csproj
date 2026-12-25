@@ -2,17 +2,13 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
-    <UseWindowsForms>true</UseWindowsForms>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <ElectronAppDirectory>$(MSBuildProjectDirectory)\Electron</ElectronAppDirectory>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Electron\node_modules\**;Electron\dist\**</DefaultItemExcludes>
   </PropertyGroup>
-
-  <ItemGroup>
-    <Using Remove="System.Windows.Forms" />
-    <Using Remove="System.Drawing" />
-  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\RacingBroadcastTools.Application\RacingBroadcastTools.Application.csproj" />
@@ -22,8 +18,23 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <Content Remove="Electron\**" />
+    <None Remove="Electron\**" />
+    <None Include="Electron\**" Exclude="Electron\node_modules\**;Electron\dist\**" />
+    <ElectronSource Include="Electron\src\**\*.ts;Electron\package.json;Electron\tsconfig.json" />
   </ItemGroup>
+
+  <Target Name="InstallElectronApp" BeforeTargets="BuildElectronApp" Condition="'$(SkipElectronBuild)' != 'true' And !Exists('$(ElectronAppDirectory)\node_modules\.package-lock.json')">
+    <Exec Command="npm install --no-audit --no-fund" WorkingDirectory="$(ElectronAppDirectory)" />
+  </Target>
+
+  <Target Name="InstallElectronBinary" AfterTargets="InstallElectronApp" BeforeTargets="BuildElectronApp" Condition="'$(SkipElectronBuild)' != 'true' And !Exists('$(ElectronAppDirectory)\node_modules\electron\path.txt')">
+    <Exec Command="node node_modules/electron/install.js" WorkingDirectory="$(ElectronAppDirectory)" />
+  </Target>
+
+  <Target Name="BuildElectronApp" BeforeTargets="Build" Condition="'$(SkipElectronBuild)' != 'true'" Inputs="@(ElectronSource)" Outputs="$(ElectronAppDirectory)\dist\main.js">
+    <Exec Command="npm run build" WorkingDirectory="$(ElectronAppDirectory)" />
+  </Target>
 
   <!-- Microsoft.AspNetCore.App.Internal.Assets only adds blazor.web.js when OutputType is Exe; this app is WinExe. -->
   <Target Name="AddBlazorFrameworkAssetsForWinExe" AfterTargets="_AddBlazorFrameworkStaticWebAssets" Condition="'$(OutputType)' != 'Exe'">
