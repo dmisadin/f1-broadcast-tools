@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, OnDestroy, OnInit, signal } from "@angular/core";
+import { Component, computed, OnDestroy, OnInit, signal } from "@angular/core";
 import { WebSocketService } from "../../../core/services/websocket.service";
 import { Minimap, MinimapCar, MinimapKey } from "./minimap.model";
 import { WidgetBaseComponent } from "../widget-base.component";
@@ -14,15 +14,24 @@ import { WidgetApiService } from "../widget-api.service";
 })
 export class MinimapComponent extends WidgetBaseComponent<Minimap> implements OnInit, OnDestroy {
     trackId = signal<number | null>(null);
-    //spectatorCarIdx = signal<number | null>(null);
-    //rotation = signal<number | null>(null);
     cars = signal<MinimapCar[] | null>(null);
+    private aspectRatio = signal<number | null>(null);
 
     trackUrl = computed(() => {
         const trackId = this.trackId();
         if (trackId == null) 
             return '';
         return `images/tracks/${trackId}.svg`
+    });
+
+    trackSize = computed(() => {
+        const aspectRatio = this.aspectRatio();
+        if (aspectRatio == null)
+            return null;
+
+        const width = aspectRatio >= 1 ? 100 : 100 * aspectRatio;
+        const height = aspectRatio >= 1 ? 100 / aspectRatio : 100;
+        return { width: `${width}%`, height: `${height}%` };
     });
 
     constructor(private webSocketService: WebSocketService<Minimap>,
@@ -35,7 +44,7 @@ export class MinimapComponent extends WidgetBaseComponent<Minimap> implements On
             return;
         }
 
-        this.webSocketService.connect(this.widgetApi.getSocketUrl(MinimapKey));
+        this.webSocketService.connect(this.widgetApi.getSocketUrl(MinimapKey, this.demo()));
 
         this.webSocketService.onMessage().subscribe((data: Minimap) => {
             this.setState(data);
@@ -46,10 +55,14 @@ export class MinimapComponent extends WidgetBaseComponent<Minimap> implements On
         this.webSocketService.disconnect();
     }
 
+    onTrackLoaded(event: Event): void {
+        const image = event.target as HTMLImageElement;
+        if (image.naturalWidth > 0 && image.naturalHeight > 0)
+            this.aspectRatio.set(image.naturalWidth / image.naturalHeight);
+    }
+
     protected override setState(data: Minimap): void {
-        this.trackId.set(data.trackId)
-        //this.spectatorCarIdx.set(data.spectatorCarIdx)
-        //this.rotation.set(data.rotation ?? 0);
+        this.trackId.set(data.trackId);
         this.cars.set(data.cars);
     }
 }

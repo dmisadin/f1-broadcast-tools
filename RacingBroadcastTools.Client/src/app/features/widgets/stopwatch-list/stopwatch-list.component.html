@@ -1,32 +1,33 @@
 <div class="stopwatch-list">
-    @for (car of cars(); track car.vehicleIdx) {
-    <div animate.enter="slide-in" animate.leave="slide-out" class="stopwatch">
-        <stopwatch [gameYear]="gameYear()"
-            [fastestLap]="fastestLap()" 
-            [secondFastestLap]="secondFastestLap()" 
-            [vehicleIdx]="car.vehicleIdx"
-            [position]="car.position" 
-            [lastLapTime]="car.lastLapTime" 
-            [currentTime]="car.currentTime" 
-            [isLapValid]="car.isLapValid" 
-            [lapProgress]="car.lapProgress" 
-            [tyreCompoundVisual]="car.tyreCompoundVisual"
-            
-            [sector1TimeStatus]="car.sector1TimeStatus"
-            [sector2TimeStatus]="car.sector2TimeStatus"
-            [sector3TimeStatus]="car.sector3TimeStatus"
-            [lapTimeStatus]="car.lapTimeStatus"
+    @for (slot of slots(); track slot.id) {
+    <div class="slot" [class.fading]="slot.fading" [style.transform]="'translateX(' + slot.index * slotStrideRem + 'rem)'">
+        <div class="slot-content">
+            <stopwatch [gameYear]="gameYear()"
+                [fastestLap]="fastestLap()"
+                [secondFastestLap]="secondFastestLap()"
+                [vehicleIdx]="slot.car.vehicleIdx"
+                [position]="slot.car.position"
+                [lastLapTime]="slot.car.lastLapTime"
+                [currentTime]="slot.car.currentTime"
+                [isLapValid]="slot.car.isLapValid"
+                [lapProgress]="slot.car.lapProgress"
+                [tyreCompoundVisual]="slot.car.tyreCompoundVisual"
 
-            [sector1GapToLeader]="car.sector1GapToLeader"
-            [sector2GapToLeader]="car.sector2GapToLeader"
-            [sector3GapToLeader]="car.sector3GapToLeader"
-            [lapGapToLeader]="car.lapGapToLeader"
+                [sector1TimeStatus]="slot.car.sector1TimeStatus"
+                [sector2TimeStatus]="slot.car.sector2TimeStatus"
+                [sector3TimeStatus]="slot.car.sector3TimeStatus"
+                [lapTimeStatus]="slot.car.lapTimeStatus"
 
-            [sector1TimeStatusRelativeToPole]="car.sector1TimeStatusRelativeToPole"
-            [sector2TimeStatusRelativeToPole]="car.sector2TimeStatusRelativeToPole"
-            [lapTimeStatusRelativeToPole]="car.lapTimeStatusRelativeToPole"
-            >
-        </stopwatch>
+                [sector1GapToLeader]="slot.car.sector1GapToLeader"
+                [sector2GapToLeader]="slot.car.sector2GapToLeader"
+                [sector3GapToLeader]="slot.car.sector3GapToLeader"
+                [lapGapToLeader]="slot.car.lapGapToLeader"
+
+                [sector1TimeStatusRelativeToPole]="slot.car.sector1TimeStatusRelativeToPole"
+                [sector2TimeStatusRelativeToPole]="slot.car.sector2TimeStatusRelativeToPole"
+                [lapTimeStatusRelativeToPole]="slot.car.lapTimeStatusRelativeToPole">
+            </stopwatch>
+        </div>
     </div>
     }
 </div>
