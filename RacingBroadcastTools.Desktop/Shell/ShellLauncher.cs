@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.AspNetCore.WebUtilities;
 using RacingBroadcastTools.Desktop.Frontends;
 using RacingBroadcastTools.Desktop.Hosting;
 
@@ -62,12 +63,13 @@ internal sealed class ShellLauncher : BackgroundService
         startInfo.CreateNoWindow = true;
         startInfo.RedirectStandardOutput = true;
         startInfo.RedirectStandardError = true;
-        startInfo.ArgumentList.Add($"--rbt-main-url={shellPages.MainUrl}");
+        var mainUrl = QueryHelpers.AddQueryString(shellPages.MainUrl, "shell", app.Name);
+        startInfo.ArgumentList.Add($"--rbt-main-url={mainUrl}");
         startInfo.ArgumentList.Add($"--rbt-overlay-url={shellPages.OverlayUrl}");
         startInfo.ArgumentList.Add($"--rbt-layout-socket={shellPages.LayoutSocketUrl}");
         startInfo.ArgumentList.Add($"--rbt-parent-pid={Environment.ProcessId}");
 
-        logger.LogInformation("Starting {Shell} for {MainUrl}", app.Name, shellPages.MainUrl);
+        logger.LogInformation("Starting {Shell} for {MainUrl}", app.Name, mainUrl);
         var process = Process.Start(startInfo) ?? throw new InvalidOperationException($"{app.Name} did not start.");
         var prefix = app.Name.ToLowerInvariant();
         process.OutputDataReceived += (_, args) => Log(prefix, args.Data);

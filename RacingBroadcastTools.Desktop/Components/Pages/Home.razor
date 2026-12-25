@@ -13,7 +13,7 @@
     <header>
         <div>
             <h1>Racing Broadcast Tools</h1>
-            <p class="subtitle">Electron + Blazor proof of concept</p>
+            <p class="subtitle">@Subtitle</p>
         </div>
         <span class="status @StatusCssClass">@StatusText</span>
     </header>
@@ -143,6 +143,13 @@
 
     private const double PreviewMaxWidth = 766;
     private const double PreviewMaxHeight = 540;
+
+    [SupplyParameterFromQuery(Name = "shell")]
+    public string? Shell { get; set; }
+
+    private string Subtitle => string.IsNullOrWhiteSpace(Shell)
+        ? "Blazor proof of concept"
+        : $"{Shell} + Blazor proof of concept";
 
     private IEnumerable<ObsSource> ObsSources => OverlayLayout.Widgets
         .Select(widget => new ObsSource(widget.Descriptor.DisplayName, DesktopEndpoints.Widget(widget.Key), $"{widget.Width} × {widget.Height}"))

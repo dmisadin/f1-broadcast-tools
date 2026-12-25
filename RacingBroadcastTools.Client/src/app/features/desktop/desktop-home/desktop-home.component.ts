@@ -1,4 +1,5 @@
 import { Component, computed, inject, OnDestroy, OnInit, signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { DesktopStatusService, TelemetryStatus } from '../desktop-status.service';
 import { WidgetPlacement } from '../overlay-layout.model';
 import { OverlayLayoutService } from '../overlay-layout.service';
@@ -28,8 +29,10 @@ interface CopyFeedback {
 export class DesktopHomeComponent implements OnInit, OnDestroy {
     private readonly layoutService = inject(OverlayLayoutService);
     private readonly statusService = inject(DesktopStatusService);
+    private readonly shell = inject(ActivatedRoute).snapshot.queryParamMap.get('shell');
     private pollTimer: ReturnType<typeof setInterval> | undefined;
 
+    protected readonly subtitle = this.shell ? `${this.shell} + Angular proof of concept` : 'Angular proof of concept';
     protected readonly layout = this.layoutService.layout;
     protected readonly widgets = computed(() => this.layout()?.widgets ?? []);
     protected readonly telemetry = signal<TelemetryStatus | null>(null);
