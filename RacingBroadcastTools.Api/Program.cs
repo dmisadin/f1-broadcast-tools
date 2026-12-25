@@ -1,42 +1,24 @@
 ﻿using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using RacingBroadcastTools.Api.WebSockets;
+using RacingBroadcastTools.Api;
 using RacingBroadcastTools.Application;
 using RacingBroadcastTools.Application.DriverOverrides;
-using RacingBroadcastTools.Application.Drivers;
 using RacingBroadcastTools.Application.State;
 using RacingBroadcastTools.Application.State.ComputedStates;
-using RacingBroadcastTools.Application.Widgets;
 using RacingBroadcastTools.Infrastructure;
 using RacingBroadcastTools.Infrastructure.Persistence;
 using RacingBroadcastTools.Telemetry;
-using System.Text.Json;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
 builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
 
-builder.Services.AddControllers().AddJsonOptions(options => 
-    {
-        options.JsonSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
-    });
-
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddTelemetry();
-
-builder.Services.AddSingleton<DriverDetailsBroadcastService>();
-builder.Services.AddSingleton<IDriverDetailsBroadcaster>(provider => provider.GetRequiredService<DriverDetailsBroadcastService>());
-
-builder.Services.AddSingleton<WebSocketConnectionManager>();
-builder.Services.AddSingleton<WebSocketBroadcastService>();
-builder.Services.AddSingleton<IWidgetEventBroadcaster>(provider => provider.GetRequiredService<WebSocketBroadcastService>());
-builder.Services.AddHostedService(provider => provider.GetRequiredService<WebSocketBroadcastService>());
-
-builder.Services.AddSingleton<OverlayLayoutBroadcastService>();
-builder.Services.AddHostedService(provider => provider.GetRequiredService<OverlayLayoutBroadcastService>());
+builder.Services.AddApi();
 
 await DataAccess.InitializeAndMigrateDatabase();
 
@@ -62,12 +44,6 @@ using (var scope = app.Services.CreateScope())
     services.StartTelemetry();
 }
 
-app.UseWebSockets();
-app.UseRouting();
-app.MapControllers();
-app.UseCors(x => x
-                .AllowAnyOrigin()
-                .AllowAnyMethod()
-                .AllowAnyHeader());
+app.UseApi();
 
 await app.RunAsync();
