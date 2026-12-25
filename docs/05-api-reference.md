@@ -85,7 +85,7 @@ These endpoints are used by the Angular management UI (`/app`). Records are stor
 |---|---|
 | `/ws/{key}` | The widget's view model every 100 ms while it has data. `404` for an unknown key |
 | `/ws/{key}?demo=true` | The same, but always with demo data |
-| `/ws/overlay-layout` | The layout object when you connect and after every change. Electron uses it as the [shell's layout socket](02-desktop-app.md#shell-contract) |
+| `/ws/overlay-layout` | The layout object when you connect and after every change. The desktop shell uses it as its [layout socket](02-desktop-app.md#shell-contract) |
 | `/ws/session-events` | Session events as they happen (up to 100 buffered per client) |
 | `/ws/driver/driver-details` | A snapshot of the drivers when you connect, then updates |
 

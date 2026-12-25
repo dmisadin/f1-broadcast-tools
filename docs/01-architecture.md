@@ -56,7 +56,7 @@ Each overlay widget has an `IDemoDataProvider<T>` (in `Application/Widgets/Demo`
 
 ## Overlay layout
 
-`IOverlayLayout` (a singleton in `Application/Overlays/Layout`) holds the in-game overlay state: which widgets are visible, where they are, how they are scaled, and whether the overlay is in edit mode. Both frontends and the Electron shell react to its `Changed` event. See [3. Overlay, widgets and OBS](03-overlay-and-obs.md).
+`IOverlayLayout` (a singleton in `Application/Overlays/Layout`) holds the in-game overlay state: which widgets are visible, where they are, how they are scaled, and whether the overlay is in edit mode. Both frontends and the desktop shell react to its `Changed` event. See [3. Overlay, widgets and OBS](03-overlay-and-obs.md).
 
 ---
 

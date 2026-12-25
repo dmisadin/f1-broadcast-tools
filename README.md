@@ -14,24 +14,24 @@ The app reads the UDP telemetry from the F1 games (F1 23, F1 24 and F1 25), keep
 | `RacingBroadcastTools.Infrastructure` | SQLite persistence (EF Core), CSV and JSON export |
 | `RacingBroadcastTools.Api` | ASP.NET Core Web API and widget WebSockets |
 | `RacingBroadcastTools.Client` | Angular app: management UI, widget pages, desktop pages |
-| `RacingBroadcastTools.Desktop` | Desktop app: a .NET host that starts an Electron shell, with a Blazor or an Angular frontend |
+| `RacingBroadcastTools.Desktop` | Desktop app: a .NET host that starts an Electron or a Tauri shell, with a Blazor or an Angular frontend |
 
 ## Quick start
 
-You need the .NET 10 SDK and Node.js 22 with npm 11. The desktop app has only been tested on Windows 10 and 11.
+You need the .NET 10 SDK and Node.js 22 with npm 11. The Tauri shell also needs Rust; without it, only the Electron shell is built. The desktop app has only been tested on Windows 10 and 11.
 
 **Desktop app**
 
 1. Open `RacingBroadcastTools.sln` in Visual Studio and set `RacingBroadcastTools.Desktop` as the startup project.
-2. Pick the `Desktop (Blazor)` or `Desktop (Angular)` launch profile and press F5.
+2. Pick a launch profile, for example `Electron + Blazor` or `Tauri + Angular`, and press F5.
 
 Or, from a terminal:
 
 ```sh
-dotnet run --project RacingBroadcastTools.Desktop --launch-profile "Desktop (Blazor)"
+dotnet run --project RacingBroadcastTools.Desktop --launch-profile "Electron + Blazor"
 ```
 
-The first build installs the Electron shell's npm packages and downloads Electron. The Angular profile also needs `npm install` in `RacingBroadcastTools.Client` once; building the whole solution does this. After that, the host starts `ng serve` by itself.
+The first build installs the Electron shell's npm packages and downloads Electron. If Rust is installed, it also compiles the Tauri shell, which takes a few minutes the first time. The Angular profile also needs `npm install` in `RacingBroadcastTools.Client` once; building the whole solution does this. After that, the host starts `ng serve` by itself.
 
 **Web app in a browser**
 
@@ -49,7 +49,7 @@ Then open http://localhost:4200.
 Read in order:
 
 1. [Architecture](docs/01-architecture.md): projects, layers and how telemetry becomes a widget
-2. [Desktop app](docs/02-desktop-app.md): the .NET host, the two frontends and the Electron shell
+2. [Desktop app](docs/02-desktop-app.md): the .NET host, the two frontends and the Electron and Tauri shells
 3. [Overlay, widgets and OBS](docs/03-overlay-and-obs.md): the in-game overlay, edit mode, OBS sources and demo data
 4. [Development](docs/04-development.md): building, running, debugging, configuration and troubleshooting
 5. [API reference](docs/05-api-reference.md): HTTP and WebSocket endpoints

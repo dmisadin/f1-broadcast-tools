@@ -57,7 +57,7 @@ In edit mode:
 sequenceDiagram
     participant Main as Main window
     participant Layout as IOverlayLayout (.NET)
-    participant Shell as Electron shell
+    participant Shell as Desktop shell
     participant Overlay as Overlay page
     Main->>Layout: SetVisible / SetScale / SetEditing
     Layout-->>Shell: layout socket {anyVisible, isEditing}
@@ -66,8 +66,8 @@ sequenceDiagram
     Overlay->>Layout: MoveTo / SetScale (drag, wheel), SetEditing(false) (Esc)
 ```
 
-- **Blazor.** Both pages run in the host process and subscribe to `IOverlayLayout.Changed` directly. Electron's layout socket is served by `OverlayLayoutSocket`.
-- **Angular.** The pages call the `api/overlay-layout` endpoints and listen on `ws/overlay-layout`, the same socket Electron uses. See [5. API reference](05-api-reference.md#overlay-layout).
+- **Blazor.** Both pages run in the host process and subscribe to `IOverlayLayout.Changed` directly. The shell's layout socket is served by `OverlayLayoutSocket`.
+- **Angular.** The pages call the `api/overlay-layout` endpoints and listen on `ws/overlay-layout`, the same socket the shell uses. See [5. API reference](05-api-reference.md#overlay-layout).
 
 ## OBS browser sources
 
