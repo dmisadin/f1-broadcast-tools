@@ -27,6 +27,12 @@ body:has(timing-tower, stopwatch-list, minimap, halo-hud, stopwatch-spectated, w
     background-color: transparent;
 }
 
+html.transparent-page,
+html.transparent-page body {
+    background: transparent;
+    overflow: hidden;
+}
+
 h2 {
     margin: 1rem 0;
 }

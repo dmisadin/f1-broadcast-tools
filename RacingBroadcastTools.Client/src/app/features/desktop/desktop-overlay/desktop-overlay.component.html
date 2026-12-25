@@ -1,0 +1,29 @@
+<div class="viewport" [class.editing]="isEditing()">
+    @if (layout(); as layout) {
+    <div class="stage" [style.width.px]="layout.stageWidth" [style.height.px]="layout.stageHeight" [style.transform]="stage().transform">
+        @for (widget of widgets(); track widget.key) {
+        <div class="widget" [class.dragging]="widget.dragging"
+             [style.width.px]="widget.width" [style.height.px]="widget.height"
+             [style.transform]="'translate(' + widget.x + 'px, ' + widget.y + 'px)'"
+             (pointerdown)="onPointerDown($event, widget)" (pointermove)="onPointerMove($event)"
+             (pointerup)="onPointerUp($event)" (pointercancel)="onPointerUp($event)"
+             (wheel)="onWheel($event, widget)">
+            <div class="widget-content" [style.width.px]="widget.baseWidth" [style.height.px]="widget.baseHeight"
+                 [style.transform]="'scale(' + widget.scale / 100 + ')'">
+                <desktop-widget-host [key]="widget.key" />
+            </div>
+            @if (isEditing()) {
+            <div class="widget-label">{{ widget.displayName }} · {{ widget.x }}, {{ widget.y }} · {{ widget.scale }}%</div>
+            }
+        </div>
+        }
+    </div>
+    }
+
+    @if (isEditing()) {
+    <div class="edit-bar">
+        <span>Drag widgets to move them, scroll over a widget to resize it. <kbd>Esc</kbd> to finish.</span>
+        <button type="button" (click)="finishEditing()">Done</button>
+    </div>
+    }
+</div>
