@@ -35,6 +35,9 @@ builder.Services.AddSingleton<WebSocketBroadcastService>();
 builder.Services.AddSingleton<IWidgetEventBroadcaster>(provider => provider.GetRequiredService<WebSocketBroadcastService>());
 builder.Services.AddHostedService(provider => provider.GetRequiredService<WebSocketBroadcastService>());
 
+builder.Services.AddSingleton<OverlayLayoutBroadcastService>();
+builder.Services.AddHostedService(provider => provider.GetRequiredService<OverlayLayoutBroadcastService>());
+
 await DataAccess.InitializeAndMigrateDatabase();
 
 var app = builder.Build();

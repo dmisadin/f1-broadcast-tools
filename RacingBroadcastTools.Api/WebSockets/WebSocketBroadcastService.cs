@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using RacingBroadcastTools.Application.Common.Logging;
 using RacingBroadcastTools.Application.Widgets;
+using RacingBroadcastTools.Application.Widgets.Demo;
 using System.Text.Json;
 
 namespace RacingBroadcastTools.Api.WebSockets;
@@ -12,6 +13,8 @@ public class WebSocketBroadcastService : BackgroundService, IWidgetEventBroadcas
     private readonly WebSocketConnectionManager _connections;
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<WebSocketBroadcastService> _logger;
+    private readonly IReadOnlyDictionary<string, IDemoDataProvider<object>> _demoData;
+    private readonly IDemoDataOptions _demoOptions;
     private readonly LogThrottle _logThrottle = new(TimeSpan.FromSeconds(30));
 
     private readonly JsonSerializerOptions _jsonOptions = new()
@@ -22,10 +25,14 @@ public class WebSocketBroadcastService : BackgroundService, IWidgetEventBroadcas
     public WebSocketBroadcastService(
         WebSocketConnectionManager connections,
         IServiceScopeFactory scopeFactory,
+        IEnumerable<IDemoDataProvider<object>> demoData,
+        IDemoDataOptions demoOptions,
         ILogger<WebSocketBroadcastService> logger)
     {
         _connections = connections;
         _scopeFactory = scopeFactory;
+        _demoData = demoData.ToDictionary(provider => provider.Key);
+        _demoOptions = demoOptions;
         _logger = logger;
     }
 
@@ -57,21 +64,25 @@ public class WebSocketBroadcastService : BackgroundService, IWidgetEventBroadcas
         using var scope = _scopeFactory.CreateScope();
         var widgets = scope.ServiceProvider.GetServices<IWidget<object>>().ToDictionary(w => w.Key);
 
-        foreach (var widget in activeWidgets)
+        foreach (var connectionKey in activeWidgets)
         {
+            var (widget, forceDemo) = WidgetConnectionKey.Parse(connectionKey);
             if (!widgets.TryGetValue(widget, out var registeredWidget))
                 continue;
 
             try
             {
-                var data = registeredWidget.GetViewModel();
+                var data = forceDemo ? null : registeredWidget.GetViewModel();
+
+                if (data is null && (forceDemo || _demoOptions.IsEnabled) && _demoData.TryGetValue(widget, out var demo))
+                    data = demo.Create();
 
                 if (data is null)
                     continue;
 
                 var payload = JsonSerializer.SerializeToUtf8Bytes(data, _jsonOptions);
 
-                foreach (var connection in _connections.GetConnections(widget))
+                foreach (var connection in _connections.GetConnections(connectionKey))
                     connection.SendState(payload);
             }
             catch (Exception ex)

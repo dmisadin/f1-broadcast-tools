@@ -22,7 +22,7 @@ public class WebSocketController : ControllerBase
     }
 
     [HttpGet("{key}")]
-    public async Task Connect(string key, [FromServices] IEnumerable<IWidget<object>> widgets)
+    public async Task Connect(string key, [FromServices] IEnumerable<IWidget<object>> widgets, [FromQuery] bool demo = false)
     {
         if (!widgets.Any(w => w.Key == key))
         {
@@ -30,13 +30,17 @@ public class WebSocketController : ControllerBase
             return;
         }
 
-        await HandleConnection(key);
+        await HandleConnection(WidgetConnectionKey.For(key, demo));
     }
+
+    [HttpGet(OverlayLayoutBroadcastService.Key)]
+    public async Task ConnectOverlayLayout([FromServices] OverlayLayoutBroadcastService layoutBroadcast) =>
+        await HandleConnection(OverlayLayoutBroadcastService.Key, onConnected: layoutBroadcast.SendSnapshot);
 
     [HttpGet(SessionEventService.WidgetKey)]
     public async Task ConnectSessionEvents() => await HandleConnection(SessionEventService.WidgetKey, bufferSize: 100);
 
-    private async Task HandleConnection(string widgetType, int bufferSize = 1)
+    private async Task HandleConnection(string widgetType, int bufferSize = 1, Action<WebSocketConnection>? onConnected = null)
     {
         if (!HttpContext.WebSockets.IsWebSocketRequest)
         {
@@ -50,6 +54,7 @@ public class WebSocketController : ControllerBase
 
         webSocketConnectionManager.AddConnection(widgetType, connection);
         var sending = connection.RunSendLoopAsync(sendCancellation.Token);
+        onConnected?.Invoke(connection);
         logger.LogInformation("Widget {Widget} connected", widgetType);
 
         var buffer = new byte[512];
