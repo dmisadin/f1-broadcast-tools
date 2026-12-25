@@ -3,7 +3,7 @@ using RacingBroadcastTools.Application.Widgets.Minimap;
 using RacingBroadcastTools.Application.Widgets.Stopwatch;
 using RacingBroadcastTools.Application.Widgets.TimingTower;
 
-namespace RacingBroadcastTools.Desktop.Overlays;
+namespace RacingBroadcastTools.Application.Overlays.Layout;
 
 public sealed record WidgetDescriptor(string Key, string DisplayName, int Width, int Height, int DefaultX, int DefaultY);
 

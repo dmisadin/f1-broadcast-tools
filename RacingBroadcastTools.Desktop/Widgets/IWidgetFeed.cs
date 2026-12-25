@@ -13,18 +13,3 @@ public interface IWidgetFeed<TViewModel>
 
     WidgetFrame<TViewModel> Demo();
 }
-
-public interface IDemoDataProvider<out TViewModel>
-    where TViewModel : class
-{
-    TViewModel Create();
-}
-
-public interface IDemoDataOptions
-{
-    event Action? Changed;
-
-    bool IsEnabled { get; }
-
-    void SetEnabled(bool enabled);
-}

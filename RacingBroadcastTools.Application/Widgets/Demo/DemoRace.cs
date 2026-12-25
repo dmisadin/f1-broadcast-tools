@@ -2,7 +2,7 @@ using RacingBroadcastTools.Application.Drivers.Models;
 using RacingBroadcastTools.Domain.Enums;
 using RacingBroadcastTools.Domain.Teams;
 
-namespace RacingBroadcastTools.Desktop.Widgets;
+namespace RacingBroadcastTools.Application.Widgets.Demo;
 
 internal static class DemoRace
 {
@@ -33,6 +33,8 @@ internal static class DemoRace
         .ToArray();
 
     public static IReadOnlyList<int> GridOrder { get; } = [8, 2, 0, 16, 4, 9, 17, 1, 5, 12, 3, 14, 10, 6, 13, 18, 11, 7, 15, 19];
+
+    public static IReadOnlyList<DriverBasicDetails> AllDrivers => Drivers;
 
     public static int Count => Drivers.Length;
 

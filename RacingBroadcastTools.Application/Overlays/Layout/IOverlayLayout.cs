@@ -1,4 +1,4 @@
-namespace RacingBroadcastTools.Desktop.Overlays;
+namespace RacingBroadcastTools.Application.Overlays.Layout;
 
 public sealed record WidgetPlacement(WidgetDescriptor Descriptor, int X, int Y, bool IsVisible, int Scale = WidgetScale.Default)
 {

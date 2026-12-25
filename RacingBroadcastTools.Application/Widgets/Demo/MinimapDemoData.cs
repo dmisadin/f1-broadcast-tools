@@ -1,7 +1,8 @@
+using RacingBroadcastTools.Application.Widgets.Minimap;
 using RacingBroadcastTools.Application.Widgets.Minimap.Models;
 using RacingBroadcastTools.Domain.Enums;
 
-namespace RacingBroadcastTools.Desktop.Widgets.Minimap;
+namespace RacingBroadcastTools.Application.Widgets.Demo;
 
 internal sealed class MinimapDemoData : IDemoDataProvider<MinimapViewModel>
 {
@@ -28,6 +29,8 @@ internal sealed class MinimapDemoData : IDemoDataProvider<MinimapViewModel>
         (9.67f, 40.92f), (11.48f, 42.80f), (13.41f, 44.58f), (15.40f, 46.30f), (17.43f, 47.99f), (19.50f, 49.64f),
         (21.59f, 51.27f), (23.70f, 52.87f), (25.64f, 54.62f), (26.66f, 56.92f), (26.68f, 59.38f), (25.72f, 61.69f),
     ];
+
+    public string Key => MinimapWidget.WidgetKey;
 
     public MinimapViewModel Create()
     {

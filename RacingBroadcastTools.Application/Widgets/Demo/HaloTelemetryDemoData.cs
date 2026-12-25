@@ -1,10 +1,10 @@
-using System.Diagnostics;
 using RacingBroadcastTools.Application.Drivers.Models;
+using RacingBroadcastTools.Application.Widgets.HaloTelemetry;
 using RacingBroadcastTools.Application.Widgets.HaloTelemetry.Models;
 using RacingBroadcastTools.Domain.Enums;
 using RacingBroadcastTools.Domain.Teams;
 
-namespace RacingBroadcastTools.Desktop.Widgets.HaloTelemetry;
+namespace RacingBroadcastTools.Application.Widgets.Demo;
 
 internal sealed class HaloTelemetryDemoData : IDemoDataProvider<HaloTelemetryViewModel>
 {
@@ -20,14 +20,16 @@ internal sealed class HaloTelemetryDemoData : IDemoDataProvider<HaloTelemetryVie
 
     private static readonly int[] GearFloors = [0, 75, 110, 145, 180, 215, 250, 285, 340];
 
-    private static readonly long StartTimestamp = Stopwatch.GetTimestamp();
+    private static readonly long StartTimestamp = System.Diagnostics.Stopwatch.GetTimestamp();
 
     private readonly DriverBasicDetails driver = CreateDriver(0, "Player", Team.AstonMartin);
     private readonly DriverBasicDetails nextDriver = CreateDriver(1, "Rival", Team.McLaren);
 
+    public string Key => HaloTelemetryWidget.WidgetKey;
+
     public HaloTelemetryViewModel Create()
     {
-        var time = Stopwatch.GetElapsedTime(StartTimestamp).TotalSeconds % LapSeconds;
+        var time = System.Diagnostics.Stopwatch.GetElapsedTime(StartTimestamp).TotalSeconds % LapSeconds;
         var (speed, slope) = SampleSpeed(time);
 
         var accelerating = slope > 3;

@@ -1,4 +1,4 @@
-namespace RacingBroadcastTools.Desktop.Overlays;
+namespace RacingBroadcastTools.Application.Overlays.Layout;
 
 internal sealed class OverlayLayout : IOverlayLayout
 {

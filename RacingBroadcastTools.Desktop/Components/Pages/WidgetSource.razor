@@ -5,7 +5,7 @@
 
 <PageTitle>@Key</PageTitle>
 
-<div style="zoom: @WidgetScale.ToCss(OverlayLayout.Find(Key)?.Scale ?? WidgetScale.Default)">
+<div style="zoom: @WidgetScaleCss.Zoom(OverlayLayout.Find(Key)?.Scale ?? WidgetScale.Default)">
     <WidgetView Key="@Key" />
 </div>
 

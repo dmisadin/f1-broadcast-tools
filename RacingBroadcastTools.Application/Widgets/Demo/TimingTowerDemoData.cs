@@ -1,9 +1,10 @@
 using RacingBroadcastTools.Application.Common.Utility;
+using RacingBroadcastTools.Application.Widgets.TimingTower;
 using RacingBroadcastTools.Application.Widgets.TimingTower.Models;
 using RacingBroadcastTools.Domain.Common;
 using RacingBroadcastTools.Domain.Enums;
 
-namespace RacingBroadcastTools.Desktop.Widgets.TimingTower;
+namespace RacingBroadcastTools.Application.Widgets.Demo;
 
 internal sealed class TimingTowerDemoData : IDemoDataProvider<TimingTowerViewModel>
 {
@@ -21,6 +22,8 @@ internal sealed class TimingTowerDemoData : IDemoDataProvider<TimingTowerViewMod
     ];
 
     private static readonly string[] Compounds = ["Soft", "Medium", "Hard"];
+
+    public string Key => TimingTowerWidget.WidgetKey;
 
     public TimingTowerViewModel Create()
     {

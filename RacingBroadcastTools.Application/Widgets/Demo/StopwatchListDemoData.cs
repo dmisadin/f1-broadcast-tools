@@ -1,10 +1,11 @@
 using RacingBroadcastTools.Application.Common.Utility;
 using RacingBroadcastTools.Application.Widgets.Common;
+using RacingBroadcastTools.Application.Widgets.Stopwatch;
 using RacingBroadcastTools.Application.Widgets.Stopwatch.Models;
 
-namespace RacingBroadcastTools.Desktop.Widgets.Stopwatches;
+namespace RacingBroadcastTools.Application.Widgets.Demo;
 
-internal sealed class StopwatchListDemoData : IDemoDataProvider<StopwatchListView>
+internal sealed class StopwatchListDemoData : IDemoDataProvider<StopwatchListViewModel>
 {
     private const double StartSpacingSeconds = 8;
     private const double LapSeconds = 24;
@@ -26,29 +27,29 @@ internal sealed class StopwatchListDemoData : IDemoDataProvider<StopwatchListVie
         public int Total => Sector1 + Sector2 + Sector3;
     }
 
-    public StopwatchListView Create()
+    public string Key => StopwatchListWidget.WidgetKey;
+
+    public StopwatchListViewModel Create()
     {
         var time = DemoRace.Seconds + WarmupSeconds;
         var classification = Classify(time);
 
-        var entries = new List<StopwatchEntry>(MaxCars);
+        var cars = new List<StopwatchCar>(MaxCars);
         var first = Math.Max(0, (int)Math.Floor((time - LapSeconds - HoldSeconds) / StartSpacingSeconds) + 1);
-        for (var k = first; Start(k) <= time && entries.Count < MaxCars; k++)
-            entries.Add(BuildEntry(k, time - Start(k), classification));
+        for (var k = first; Start(k) <= time && cars.Count < MaxCars; k++)
+            cars.Add(BuildCar(k, time - Start(k), classification));
 
         var ranked = classification.OrderBy(lap => lap.Total).ThenBy(lap => lap.Vehicle).ToArray();
-        var model = new StopwatchListViewModel
+        return new StopwatchListViewModel
         {
             GameYear = DemoRace.Game,
             FastestLap = Fastest(ranked[0]),
             SecondFastestLap = Fastest(ranked[1]),
-            Cars = entries.Select(entry => entry.Car).ToList(),
+            Cars = cars,
         };
-
-        return new StopwatchListView(model, entries);
     }
 
-    private static StopwatchEntry BuildEntry(int k, double elapsed, Lap[] classification)
+    private static StopwatchCar BuildCar(int k, double elapsed, Lap[] classification)
     {
         var lap = LapOf(k);
         var start = Start(k);
@@ -77,7 +78,7 @@ internal sealed class StopwatchListDemoData : IDemoDataProvider<StopwatchListVie
         if (finished && !IsInvalid(k))
             ApplyLap(car, lap, Classify(start + LapSeconds, excludedLap: k));
 
-        return new StopwatchEntry(car, DemoRace.Driver(lap.Vehicle));
+        return car;
     }
 
     private static void ApplySector1(StopwatchCar car, Lap lap, Lap[] classification)

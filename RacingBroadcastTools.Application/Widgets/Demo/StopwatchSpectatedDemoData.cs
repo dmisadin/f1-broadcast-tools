@@ -1,10 +1,11 @@
 using RacingBroadcastTools.Application.Common.Utility;
 using RacingBroadcastTools.Application.Widgets.Common;
+using RacingBroadcastTools.Application.Widgets.Stopwatch;
 using RacingBroadcastTools.Application.Widgets.Stopwatch.Models;
 
-namespace RacingBroadcastTools.Desktop.Widgets.Stopwatches;
+namespace RacingBroadcastTools.Application.Widgets.Demo;
 
-internal sealed class StopwatchDemoData : IDemoDataProvider<StopwatchView>
+internal sealed class StopwatchSpectatedDemoData : IDemoDataProvider<StopwatchSpectatedViewModel>
 {
     private const double LapSeconds = 36;
     private const double DisplayedLapSeconds = 81;
@@ -25,7 +26,9 @@ internal sealed class StopwatchDemoData : IDemoDataProvider<StopwatchView>
     private static readonly FastestQualifyingLap RivalSecond = Fastest(8, "1:20.733", "26.912", "54.104");
     private static readonly FastestQualifyingLap OwnPole = Fastest(DemoRace.SpectatedVehicle, Improved.LapTime, "26.689", "53.785");
 
-    public StopwatchView Create()
+    public string Key => StopwatchSpectatedWidget.WidgetKey;
+
+    public StopwatchSpectatedViewModel Create()
     {
         var time = DemoRace.Seconds;
         var lapNumber = (int)(time / LapSeconds);
@@ -65,15 +68,13 @@ internal sealed class StopwatchDemoData : IDemoDataProvider<StopwatchView>
         }
 
         var ownPole = previous == Improved;
-        var model = new StopwatchSpectatedViewModel
+        return new StopwatchSpectatedViewModel
         {
             GameYear = DemoRace.Game,
             FastestLap = ownPole ? OwnPole : RivalPole,
             SecondFastestLap = ownPole ? RivalPole : RivalSecond,
             Car = car,
         };
-
-        return new StopwatchView(model, car, DemoRace.Driver(DemoRace.SpectatedVehicle));
     }
 
     private static LapOutcome Outcome(int lapNumber) => lapNumber % 2 == 0 ? Improved : Slower;

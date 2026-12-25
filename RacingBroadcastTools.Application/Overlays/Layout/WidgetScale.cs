@@ -1,6 +1,4 @@
-using System.Globalization;
-
-namespace RacingBroadcastTools.Desktop.Overlays;
+namespace RacingBroadcastTools.Application.Overlays.Layout;
 
 public static class WidgetScale
 {
@@ -17,6 +15,4 @@ public static class WidgetScale
 
     public static int Apply(int size, int percent) =>
         (int)Math.Round(size * percent / 100.0, MidpointRounding.AwayFromZero);
-
-    public static string ToCss(int percent) => (percent / 100m).ToString("0.##", CultureInfo.InvariantCulture);
 }

@@ -3,12 +3,14 @@ using RacingBroadcastTools.Application.Common.Mappers;
 using RacingBroadcastTools.Application.DriverOverrides;
 using RacingBroadcastTools.Application.Drivers;
 using RacingBroadcastTools.Application.Overlays;
+using RacingBroadcastTools.Application.Overlays.Layout;
 using RacingBroadcastTools.Application.Players;
 using RacingBroadcastTools.Application.SessionResults;
 using RacingBroadcastTools.Application.State;
 using RacingBroadcastTools.Application.State.ComputedStates;
 using RacingBroadcastTools.Application.Timing;
 using RacingBroadcastTools.Application.Widgets;
+using RacingBroadcastTools.Application.Widgets.Demo;
 using RacingBroadcastTools.Application.Widgets.SessionEvents;
 using RacingBroadcastTools.Domain.Telemetry.CarDamage;
 using RacingBroadcastTools.Domain.Telemetry.CarStatus;
@@ -52,10 +54,12 @@ public static class ApplicationServiceRegistration
         services.AddScoped<IPlayerService, PlayerService>();
         services.AddScoped<IOverlayService, OverlayService>();
         services.AddScoped<IWidgetService, WidgetService>();
+        services.AddSingleton<IOverlayLayout, OverlayLayout>();
 
         services.AddDtoMappers();
 
         services.AddWidgets();
+        services.AddDemoData();
         services.AddSessionResults();
 
         return services;
