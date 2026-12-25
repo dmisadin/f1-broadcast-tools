@@ -7,12 +7,29 @@
         "Desktop__Frontend": "Blazor"
       }
     },
+    "Desktop (Angular)": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Desktop__Frontend": "Angular",
+        "Desktop__Angular__DevServerUrl": "http://localhost:4200"
+      }
+    },
     "Server only (Blazor)": {
       "commandName": "Project",
       "commandLineArgs": "--headless",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
         "Desktop__Frontend": "Blazor"
+      }
+    },
+    "Server only (Angular)": {
+      "commandName": "Project",
+      "commandLineArgs": "--headless",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Desktop__Frontend": "Angular",
+        "Desktop__Angular__DevServerUrl": "http://localhost:4200"
       }
     }
   }

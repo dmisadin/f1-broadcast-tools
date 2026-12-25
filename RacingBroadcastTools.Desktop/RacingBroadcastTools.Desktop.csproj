@@ -11,6 +11,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\RacingBroadcastTools.Api\RacingBroadcastTools.Api.csproj" />
     <ProjectReference Include="..\RacingBroadcastTools.Application\RacingBroadcastTools.Application.csproj" />
     <ProjectReference Include="..\RacingBroadcastTools.Domain\RacingBroadcastTools.Domain.csproj" />
     <ProjectReference Include="..\RacingBroadcastTools.Infrastructure\RacingBroadcastTools.Infrastructure.csproj" />
