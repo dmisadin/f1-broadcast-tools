@@ -1,16 +1,18 @@
 {
   "profiles": {
-    "Desktop (Blazor)": {
+    "Electron + Blazor": {
       "commandName": "Project",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
+        "Desktop__Shell": "Electron",
         "Desktop__Frontend": "Blazor"
       }
     },
-    "Desktop (Angular)": {
+    "Electron + Angular": {
       "commandName": "Project",
       "environmentVariables": {
         "ASPNETCORE_ENVIRONMENT": "Development",
+        "Desktop__Shell": "Electron",
         "Desktop__Frontend": "Angular",
         "Desktop__Angular__DevServerUrl": "http://localhost:4200"
       }

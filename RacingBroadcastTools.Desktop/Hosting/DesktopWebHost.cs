@@ -32,7 +32,7 @@ public static class DesktopWebHost
         frontend.ConfigureBuilder(builder);
 
         if (launchShell)
-            builder.Services.AddHostedService<ElectronShell>();
+            builder.Services.AddHostedService<ShellLauncher>();
 
         DataAccess.InitializeAndMigrateDatabase().GetAwaiter().GetResult();
 

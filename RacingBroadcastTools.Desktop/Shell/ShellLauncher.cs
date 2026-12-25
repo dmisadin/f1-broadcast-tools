@@ -4,44 +4,45 @@ using RacingBroadcastTools.Desktop.Hosting;
 
 namespace RacingBroadcastTools.Desktop.Shell;
 
-internal sealed class ElectronShell : BackgroundService
+internal sealed class ShellLauncher : BackgroundService
 {
     private readonly IFrontendPages pages;
     private readonly IConfiguration configuration;
     private readonly IHostApplicationLifetime lifetime;
-    private readonly ILogger<ElectronShell> logger;
+    private readonly ILogger<ShellLauncher> logger;
 
-    public ElectronShell(IFrontendPages pages, IConfiguration configuration, IHostApplicationLifetime lifetime, ILogger<ElectronShell> logger)
+    public ShellLauncher(IFrontendPages pages, IConfiguration configuration, IHostApplicationLifetime lifetime, ILogger<ShellLauncher> logger)
     {
         this.pages = pages;
-        this.configuration = configuration.GetSection("Desktop:Shell");
+        this.configuration = configuration;
         this.lifetime = lifetime;
         this.logger = logger;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        Process? electron = null;
+        Process? shell = null;
         try
         {
             await WaitUntilServerStartedAsync(stoppingToken);
             var shellPages = await pages.GetAsync(stoppingToken);
+            var app = DesktopShells.Locate(configuration);
 
-            electron = Start(ElectronApp.Locate(configuration), shellPages);
-            await electron.WaitForExitAsync(stoppingToken);
-            logger.LogInformation("Electron exited with code {ExitCode}", electron.ExitCode);
+            shell = Start(app, shellPages);
+            await shell.WaitForExitAsync(stoppingToken);
+            logger.LogInformation("{Shell} exited with code {ExitCode}", app.Name, shell.ExitCode);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
         }
         catch (Exception ex)
         {
-            logger.LogError(ex, "The Electron shell failed");
+            logger.LogError(ex, "The desktop shell failed");
             ErrorDialog.Show($"Racing Broadcast Tools could not open its windows.\n\n{ex.Message}");
         }
         finally
         {
-            Stop(electron);
+            Stop(shell);
         }
 
         lifetime.StopApplication();
@@ -54,34 +55,32 @@ internal sealed class ElectronShell : BackgroundService
         return started.Task.WaitAsync(stoppingToken);
     }
 
-    private Process Start(ElectronApp app, ShellPages shellPages)
+    private Process Start(IShellApp app, ShellPages shellPages)
     {
-        var startInfo = new ProcessStartInfo(app.ExecutablePath)
-        {
-            WorkingDirectory = app.AppPath,
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-        };
-        startInfo.ArgumentList.Add(app.AppPath);
+        var startInfo = app.CreateStartInfo();
+        startInfo.UseShellExecute = false;
+        startInfo.CreateNoWindow = true;
+        startInfo.RedirectStandardOutput = true;
+        startInfo.RedirectStandardError = true;
         startInfo.ArgumentList.Add($"--rbt-main-url={shellPages.MainUrl}");
         startInfo.ArgumentList.Add($"--rbt-overlay-url={shellPages.OverlayUrl}");
         startInfo.ArgumentList.Add($"--rbt-layout-socket={shellPages.LayoutSocketUrl}");
         startInfo.ArgumentList.Add($"--rbt-parent-pid={Environment.ProcessId}");
 
-        logger.LogInformation("Starting Electron for {MainUrl}", shellPages.MainUrl);
-        var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Electron did not start.");
-        process.OutputDataReceived += (_, args) => Log(args.Data);
-        process.ErrorDataReceived += (_, args) => Log(args.Data);
+        logger.LogInformation("Starting {Shell} for {MainUrl}", app.Name, shellPages.MainUrl);
+        var process = Process.Start(startInfo) ?? throw new InvalidOperationException($"{app.Name} did not start.");
+        var prefix = app.Name.ToLowerInvariant();
+        process.OutputDataReceived += (_, args) => Log(prefix, args.Data);
+        process.ErrorDataReceived += (_, args) => Log(prefix, args.Data);
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
         return process;
     }
 
-    private void Log(string? line)
+    private void Log(string prefix, string? line)
     {
         if (!string.IsNullOrWhiteSpace(line))
-            logger.LogInformation("[electron] {Line}", line);
+            logger.LogInformation("[{Prefix}] {Line}", prefix, line);
     }
 
     private static void Stop(Process? process)
