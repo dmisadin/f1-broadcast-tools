@@ -1,5 +1,6 @@
 export const environment = {
     production: false,
-    apiUrl: 'https://localhost:5000/api', // replace with real
+    apiUrl: 'http://localhost:5000/api',
+    socketUrl: 'ws://localhost:5000/ws',
     environmentName: 'production'
 };
