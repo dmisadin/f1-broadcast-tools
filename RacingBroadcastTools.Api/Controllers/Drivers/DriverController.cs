@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using RacingBroadcastTools.Api.WebSockets;
-using RacingBroadcastTools.Application.Drivers;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
@@ -13,13 +12,10 @@ namespace RacingBroadcastTools.Api.Controllers.Drivers;
 public class DriverController : ControllerBase
 {
     private readonly DriverDetailsBroadcastService driverDetailsBroadcastService;
-    private readonly IDriverDetailService driverDetailService;
 
-    public DriverController(DriverDetailsBroadcastService driverDetailsBroadcastService,
-                            IDriverDetailService driverDetailService )
+    public DriverController(DriverDetailsBroadcastService driverDetailsBroadcastService)
     {
         this.driverDetailsBroadcastService = driverDetailsBroadcastService;
-        this.driverDetailService = driverDetailService;
     }
 
     [Route("driver-details")]
@@ -33,7 +29,7 @@ public class DriverController : ControllerBase
             driverDetailsBroadcastService.AddClient(socket);
 
             // Send initial snapshot
-            await SendJson(socket, driverDetailService.GetDriverBasicDetails());
+            await SendJson(socket, driverDetailsBroadcastService.GetDrivers());
 
             // Keep alive until closed
             var buffer = new byte[1024];

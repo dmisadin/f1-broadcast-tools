@@ -32,5 +32,9 @@ export const routes: Routes = [
     {
         path: 'widgets',
         loadChildren: () => import('./features/widgets/widgets.routes').then(r => r.WIDGETS_ROUTES)
+    },
+    {
+        path: 'desktop',
+        loadChildren: () => import('./features/desktop/desktop.routes').then(r => r.DESKTOP_ROUTES)
     }
 ];

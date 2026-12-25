@@ -1,9 +1,54 @@
 {
   "profiles": {
-    "RacingBroadcastTools.Desktop": {
+    "Electron + Blazor": {
       "commandName": "Project",
       "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development"
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Desktop__Shell": "Electron",
+        "Desktop__Frontend": "Blazor"
+      }
+    },
+    "Electron + Angular": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Desktop__Shell": "Electron",
+        "Desktop__Frontend": "Angular",
+        "Desktop__Angular__DevServerUrl": "http://localhost:4200"
+      }
+    },
+    "Tauri + Blazor": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Desktop__Shell": "Tauri",
+        "Desktop__Frontend": "Blazor"
+      }
+    },
+    "Tauri + Angular": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Desktop__Shell": "Tauri",
+        "Desktop__Frontend": "Angular",
+        "Desktop__Angular__DevServerUrl": "http://localhost:4200"
+      }
+    },
+    "Server only (Blazor)": {
+      "commandName": "Project",
+      "commandLineArgs": "--headless",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Desktop__Frontend": "Blazor"
+      }
+    },
+    "Server only (Angular)": {
+      "commandName": "Project",
+      "commandLineArgs": "--headless",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "Desktop__Frontend": "Angular",
+        "Desktop__Angular__DevServerUrl": "http://localhost:4200"
       }
     }
   }

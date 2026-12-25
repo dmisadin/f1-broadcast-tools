@@ -56,7 +56,7 @@ export class TimingTowerComponent extends WidgetBaseComponent<TimingTower> imple
             return;
         }
 
-        this.webSocketService.connect(this.widgetApi.getSocketUrl(TimingTowerKey));
+        this.webSocketService.connect(this.widgetApi.getSocketUrl(TimingTowerKey, this.demo()));
 
         this.webSocketService.onMessage().subscribe((data: TimingTower) => {
             //console.log("onMessage", data);

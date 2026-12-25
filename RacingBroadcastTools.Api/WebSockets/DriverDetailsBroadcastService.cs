@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using RacingBroadcastTools.Application.Drivers;
+using RacingBroadcastTools.Application.Drivers.Models;
+using RacingBroadcastTools.Application.Widgets.Demo;
 using System.Net.WebSockets;
 using System.Text;
 using System.Text.Json;
@@ -11,14 +13,28 @@ public class DriverDetailsBroadcastService : IDriverDetailsBroadcaster
     private readonly List<WebSocket> _clients = new();
 
     private readonly IDriverDetailService driverDetailService;
+    private readonly IDemoDataProvider<IReadOnlyList<DriverBasicDetails>> demoDrivers;
+    private readonly IDemoDataOptions demoOptions;
     private readonly ILogger<DriverDetailsBroadcastService> logger;
 
     public DriverDetailsBroadcastService(
         IDriverDetailService driverDetailService,
+        IDemoDataProvider<IReadOnlyList<DriverBasicDetails>> demoDrivers,
+        IDemoDataOptions demoOptions,
         ILogger<DriverDetailsBroadcastService> logger)
     {
         this.driverDetailService = driverDetailService;
+        this.demoDrivers = demoDrivers;
+        this.demoOptions = demoOptions;
         this.logger = logger;
+
+        demoOptions.Changed += () => _ = UpdateDrivers();
+    }
+
+    public IReadOnlyList<DriverBasicDetails> GetDrivers()
+    {
+        var live = driverDetailService.GetDriverBasicDetails().ToList();
+        return live.Count > 0 || !demoOptions.IsEnabled ? live : demoDrivers.Create();
     }
 
     public void AddClient(WebSocket socket)
@@ -43,7 +59,7 @@ public class DriverDetailsBroadcastService : IDriverDetailsBroadcaster
 
         try
         {
-            var drivers = this.driverDetailService.GetDriverBasicDetails();
+            var drivers = GetDrivers();
             var options = new JsonSerializerOptions
             {
                 PropertyNamingPolicy = JsonNamingPolicy.CamelCase

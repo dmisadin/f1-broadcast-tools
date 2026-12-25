@@ -1,0 +1,123 @@
+<div class="app-shell">
+    <div class="page">
+        <header>
+            <div>
+                <h1>Racing Broadcast Tools</h1>
+                <p class="subtitle">{{ subtitle }}</p>
+            </div>
+            <span class="status" [class]="status().css">{{ status().text }}</span>
+        </header>
+
+        @if (!backendReachable()) {
+        <section class="alert">
+            <div class="row-text">
+                <strong>The Api is not reachable at localhost:5000</strong>
+                <span>The Electron shell starts RacingBroadcastTools.Api when it finds a build of it. Build the Api, or start it yourself, and this page reconnects.</span>
+            </div>
+        </section>
+        }
+
+        @if (telemetryProblem()) {
+        <section class="alert">
+            <div class="row-text">
+                @if (telemetry()?.state === 'PortInUse') {
+                <strong>UDP port {{ telemetry()?.port }} is in use by another app</strong>
+                <span>Only one app can receive the game's telemetry. Close the other app (for example another copy of Racing Broadcast Tools), then retry.</span>
+                } @else {
+                <strong>Telemetry failed to start</strong>
+                <span>{{ telemetry()?.error }}</span>
+                }
+                @if (retryFailed()) {
+                <small>Still unavailable.</small>
+                }
+            </div>
+            <button type="button" class="secondary" (click)="retryTelemetry()">Retry</button>
+        </section>
+        }
+
+        <section class="preview">
+            <div class="preview-bar">
+                <div class="row-text">
+                    <strong>Preview</strong>
+                    <small>Shows demo data. Off by default because it repaints continuously and keeps the GPU busy.</small>
+                </div>
+                <div class="actions wrap">
+                    @for (widget of widgets(); track widget.key) {
+                    <button type="button" [class]="previewKey() === widget.key ? 'primary' : 'secondary'" (click)="showPreview(widget.key)">
+                        {{ widget.displayName }}
+                    </button>
+                    }
+                    <button type="button" class="secondary" [disabled]="!preview()" (click)="hidePreview()">Hide</button>
+                </div>
+            </div>
+
+            @if (preview(); as preview) {
+            <div class="preview-body">
+                <div class="preview-frame" [style.width.px]="preview.widget.baseWidth * preview.scale" [style.height.px]="preview.widget.baseHeight * preview.scale">
+                    <div class="preview-stage" [style.width.px]="preview.widget.baseWidth" [style.height.px]="preview.widget.baseHeight"
+                         [style.transform]="'scale(' + preview.scale + ')'">
+                        <desktop-widget-host [key]="preview.widget.key" [demo]="true" />
+                    </div>
+                </div>
+            </div>
+            }
+        </section>
+
+        <div class="grid">
+            <section class="card">
+                <h2>In-game overlay</h2>
+                <p class="hint">A transparent, click-through window on top of the game. Works with windowed and borderless fullscreen.</p>
+
+                @for (widget of widgets(); track widget.key) {
+                <div class="row">
+                    <div class="row-text">
+                        <strong>{{ widget.displayName }}</strong>
+                        <small>x {{ widget.x }} · y {{ widget.y }} · {{ widget.width }} × {{ widget.height }}</small>
+                    </div>
+                    <div class="actions">
+                        <div class="stepper" title="Scale">
+                            <button type="button" class="secondary" [disabled]="widget.scale <= (layout()?.scaleMin ?? 0)" (click)="changeScale(widget, -1)">−</button>
+                            <span>{{ widget.scale }}%</span>
+                            <button type="button" class="secondary" [disabled]="widget.scale >= (layout()?.scaleMax ?? 0)" (click)="changeScale(widget, 1)">+</button>
+                        </div>
+                        <button type="button" class="secondary" (click)="reset(widget)">Reset</button>
+                        <button type="button" [class]="widget.isVisible ? 'secondary' : 'primary'" (click)="toggleVisible(widget)">
+                            {{ widget.isVisible ? 'Hide' : 'Show on screen' }}
+                        </button>
+                    </div>
+                </div>
+                }
+
+                <button type="button" class="primary wide" [disabled]="!layout()?.anyVisible" (click)="editLayout()">Edit layout</button>
+            </section>
+
+            <section class="card">
+                <h2>OBS Browser Sources</h2>
+                <p class="hint">Add a Browser Source in OBS with this URL and size. The background is transparent, and the size follows the scale set for the in-game overlay.</p>
+
+                @for (source of obsSources(); track source.url) {
+                <div class="row">
+                    <div class="row-text">
+                        <strong>{{ source.name }}</strong>
+                        <code>{{ source.url }}</code>
+                        <small>{{ source.size }}</small>
+                    </div>
+                    <div class="actions">
+                        <button type="button" class="secondary" (click)="copy(source.url)">
+                            {{ copyLabel(source.url) }}
+                        </button>
+                    </div>
+                </div>
+                }
+            </section>
+
+            <section class="card wide">
+                <h2>Data</h2>
+                <label class="toggle">
+                    <input type="checkbox" [checked]="demoData()" (change)="setDemoData($event)" />
+                    <span>Show demo data on the overlay and OBS sources while the game isn't sending telemetry</span>
+                </label>
+            </section>
+        </div>
+    </div>
+</div>

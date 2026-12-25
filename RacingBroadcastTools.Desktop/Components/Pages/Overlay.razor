@@ -13,7 +13,7 @@
         {
             <div @key="placement.Key" class="widget @(drag?.Key == placement.Key ? "dragging" : null)"
                  style="@PlacementStyle(placement)" @onpointerdown="DownHandler(placement)" @onwheel="WheelHandler(placement)">
-                <div class="widget-content" style="zoom: @WidgetScale.ToCss(placement.Scale)">
+                <div class="widget-content" style="zoom: @WidgetScaleCss.Zoom(placement.Scale)">
                     <WidgetView Key="@placement.Key" />
                 </div>
                 @if (IsEditing)

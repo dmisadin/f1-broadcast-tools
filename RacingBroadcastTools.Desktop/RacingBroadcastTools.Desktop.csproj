@@ -2,19 +2,22 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
-    <UseWindowsForms>true</UseWindowsForms>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <ElectronAppDirectory>$(MSBuildProjectDirectory)\Electron</ElectronAppDirectory>
+    <TauriAppDirectory>$(MSBuildProjectDirectory)\Tauri</TauriAppDirectory>
+    <TauriCargoProfile Condition="'$(Configuration)' == 'Release'">release</TauriCargoProfile>
+    <TauriCargoProfile Condition="'$(TauriCargoProfile)' == ''">debug</TauriCargoProfile>
+    <TauriCargoArguments Condition="'$(TauriCargoProfile)' == 'release'">--release</TauriCargoArguments>
+    <TauriExecutable>$(TauriAppDirectory)\target\$(TauriCargoProfile)\racing-broadcast-tools-shell</TauriExecutable>
+    <TauriExecutable Condition="$([MSBuild]::IsOSPlatform('Windows'))">$(TauriExecutable).exe</TauriExecutable>
+    <DefaultItemExcludes>$(DefaultItemExcludes);Electron\node_modules\**;Electron\dist\**;Tauri\target\**;Tauri\gen\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>
-    <Using Remove="System.Windows.Forms" />
-    <Using Remove="System.Drawing" />
-  </ItemGroup>
-
-  <ItemGroup>
+    <ProjectReference Include="..\RacingBroadcastTools.Api\RacingBroadcastTools.Api.csproj" />
     <ProjectReference Include="..\RacingBroadcastTools.Application\RacingBroadcastTools.Application.csproj" />
     <ProjectReference Include="..\RacingBroadcastTools.Domain\RacingBroadcastTools.Domain.csproj" />
     <ProjectReference Include="..\RacingBroadcastTools.Infrastructure\RacingBroadcastTools.Infrastructure.csproj" />
@@ -22,8 +25,38 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <Content Remove="Electron\**" />
+    <None Remove="Electron\**" />
+    <None Include="Electron\**" Exclude="Electron\node_modules\**;Electron\dist\**" />
+    <ElectronSource Include="Electron\src\**\*.ts;Electron\package.json;Electron\tsconfig.json" />
   </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Tauri\**" />
+    <None Remove="Tauri\**" />
+    <None Include="Tauri\**" Exclude="Tauri\target\**;Tauri\gen\**" />
+    <TauriSource Include="Tauri\src\**\*.rs;Tauri\Cargo.toml;Tauri\Cargo.lock;Tauri\build.rs;Tauri\tauri.conf.json;Tauri\icons\**" />
+  </ItemGroup>
+
+  <Target Name="InstallElectronApp" BeforeTargets="BuildElectronApp" Condition="'$(SkipElectronBuild)' != 'true' And !Exists('$(ElectronAppDirectory)\node_modules\.package-lock.json')">
+    <Exec Command="npm install --no-audit --no-fund" WorkingDirectory="$(ElectronAppDirectory)" />
+  </Target>
+
+  <Target Name="InstallElectronBinary" AfterTargets="InstallElectronApp" BeforeTargets="BuildElectronApp" Condition="'$(SkipElectronBuild)' != 'true' And !Exists('$(ElectronAppDirectory)\node_modules\electron\path.txt')">
+    <Exec Command="node node_modules/electron/install.js" WorkingDirectory="$(ElectronAppDirectory)" />
+  </Target>
+
+  <Target Name="BuildElectronApp" BeforeTargets="Build" Condition="'$(SkipElectronBuild)' != 'true'" Inputs="@(ElectronSource)" Outputs="$(ElectronAppDirectory)\dist\main.js">
+    <Exec Command="npm run build" WorkingDirectory="$(ElectronAppDirectory)" />
+  </Target>
+
+  <Target Name="BuildTauriApp" BeforeTargets="Build" Condition="'$(SkipTauriBuild)' != 'true'" Inputs="@(TauriSource)" Outputs="$(TauriExecutable)">
+    <Exec Command="cargo --version" EchoOff="true" IgnoreExitCode="true" StandardOutputImportance="low" StandardErrorImportance="low">
+      <Output TaskParameter="ExitCode" PropertyName="CargoExitCode" />
+    </Exec>
+    <Message Importance="high" Condition="'$(CargoExitCode)' != '0'" Text="Rust was not found, so the Tauri shell was not built. Install it from https://rustup.rs, or pass -p:SkipTauriBuild=true to hide this message." />
+    <Exec Condition="'$(CargoExitCode)' == '0'" Command="cargo build $(TauriCargoArguments)" WorkingDirectory="$(TauriAppDirectory)" IgnoreStandardErrorWarningFormat="true" />
+  </Target>
 
   <!-- Microsoft.AspNetCore.App.Internal.Assets only adds blazor.web.js when OutputType is Exe; this app is WinExe. -->
   <Target Name="AddBlazorFrameworkAssetsForWinExe" AfterTargets="_AddBlazorFrameworkStaticWebAssets" Condition="'$(OutputType)' != 'Exe'">

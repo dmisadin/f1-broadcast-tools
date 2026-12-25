@@ -1,10 +1,12 @@
 <div class="minimap">
-    @for (car of cars(); track car.vehicleIdx) {
-    <div class="car" [style.transform]="'translate(' + car.x + '%, ' + car.y + '%)'">
-        <div class="car-marker" [style.background]="car.teamColor"></div>
+    <div class="track" [class.ready]="trackSize()" [style.width]="trackSize()?.width" [style.height]="trackSize()?.height">
+        @for (car of cars(); track car.vehicleIdx) {
+        <div class="car" [style.transform]="'translate(' + car.x + '%, ' + car.y + '%)'">
+            <div class="car-marker" [style.background]="car.teamColor"></div>
+        </div>
+        }
+        @if (trackUrl()) {
+        <img [src]="trackUrl()" alt="" class="track-image" (load)="onTrackLoaded($event)">
+        }
     </div>
-    }
-    <img [src]="trackUrl()" alt="" class="track-image">
 </div>
-
-<!-- [style.transform]="'translate(-50%, -50%) rotate(' + car.rotation + 'deg)'" -->

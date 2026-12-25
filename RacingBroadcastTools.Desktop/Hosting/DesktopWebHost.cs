@@ -2,7 +2,8 @@ using RacingBroadcastTools.Application;
 using RacingBroadcastTools.Application.DriverOverrides;
 using RacingBroadcastTools.Application.State;
 using RacingBroadcastTools.Application.State.ComputedStates;
-using RacingBroadcastTools.Desktop.Components;
+using RacingBroadcastTools.Desktop.Frontends;
+using RacingBroadcastTools.Desktop.Shell;
 using RacingBroadcastTools.Infrastructure;
 using RacingBroadcastTools.Infrastructure.Persistence;
 using RacingBroadcastTools.Telemetry;
@@ -11,7 +12,7 @@ namespace RacingBroadcastTools.Desktop.Hosting;
 
 public static class DesktopWebHost
 {
-    public static WebApplication Build(string[] args)
+    public static WebApplication Build(string[] args, bool launchShell)
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions
         {
@@ -19,30 +20,26 @@ public static class DesktopWebHost
             ContentRootPath = AppContext.BaseDirectory,
         });
 
-        builder.WebHost.UseStaticWebAssets();
-        builder.WebHost.UseUrls(DesktopEndpoints.BaseUrl);
+        var frontend = DesktopFrontends.Create(builder.Configuration);
+        builder.WebHost.UseUrls(frontend.ServerUrl);
 
         builder.Logging.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
         builder.Logging.AddFilter("Microsoft.EntityFrameworkCore", LogLevel.Warning);
 
-        builder.Services.AddRazorComponents()
-                        .AddInteractiveServerComponents();
-
         builder.Services.AddApplication();
         builder.Services.AddInfrastructure(builder.Configuration);
         builder.Services.AddTelemetry();
-        builder.Services.AddDesktop();
+        frontend.ConfigureBuilder(builder);
+
+        if (launchShell)
+            builder.Services.AddHostedService<ShellLauncher>();
 
         DataAccess.InitializeAndMigrateDatabase().GetAwaiter().GetResult();
 
         var app = builder.Build();
 
         StartTelemetry(app.Services);
-
-        app.UseAntiforgery();
-        app.MapStaticAssets();
-        app.MapRazorComponents<App>()
-           .AddInteractiveServerRenderMode();
+        frontend.ConfigureApp(app);
 
         return app;
     }

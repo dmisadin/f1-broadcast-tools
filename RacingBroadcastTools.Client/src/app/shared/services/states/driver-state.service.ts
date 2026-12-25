@@ -1,6 +1,7 @@
 import { computed, inject, Injectable, Signal, signal } from "@angular/core";
 import { DriverBasicDetails } from "../../models/driver.model";
 import { WebSocketService } from "../../../core/services/websocket.service";
+import { environment } from "../../../../environments/environment";
 
 @Injectable({ providedIn: 'root' })
 export class DriverStateService {
@@ -8,7 +9,7 @@ export class DriverStateService {
     webSocketService = inject(WebSocketService<DriverBasicDetails[]>)
 
     constructor() {
-        this.webSocketService.connect('ws://localhost:5000/ws/driver/driver-details');
+        this.webSocketService.connect(`${environment.socketUrl}/driver/driver-details`);
 
         this.webSocketService.onMessage().subscribe((data: DriverBasicDetails[]) => {
             this.setDrivers(data);

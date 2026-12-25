@@ -7,7 +7,6 @@ import { OverlayDto } from '../../shared/dtos/overlay.dto';
 import { OverlayEndpoints } from '../../shared/constants/apiUrls';
 import { WidgetType } from '../../shared/dtos/widget.dto';
 import { WidgetDetails } from '../../shared/constants/widgets';
-import { IpcService } from '../../core/services/ipc.service';
 
 @Component({
     selector: 'overlay',
@@ -19,7 +18,6 @@ import { IpcService } from '../../core/services/ipc.service';
 export class OverlayComponent {
     private restService = inject(RestService);
     private navigationService = inject(NavigationService);
-    private ipc = inject(IpcService);
 
     readonly overlay = toSignal(
         this.restService.get<OverlayDto>(OverlayEndpoints.get(parseInt(this.navigationService.getId())))
@@ -29,12 +27,5 @@ export class OverlayComponent {
 
     onRowClick(id: number) {
         this.navigationService.navigateToRelative('widget', id.toString());
-    }
-
-    async openOverlay() {
-        const overlayId = this.overlay()?.id;
-        if (!overlayId) return;
-        const response = await this.ipc.openOverlay(overlayId);
-        console.log(response);
     }
 }

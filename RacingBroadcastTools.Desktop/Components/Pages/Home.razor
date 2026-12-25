@@ -13,7 +13,7 @@
     <header>
         <div>
             <h1>Racing Broadcast Tools</h1>
-            <p class="subtitle">C# + Blazor proof of concept: no Angular, no Electron</p>
+            <p class="subtitle">@Subtitle</p>
         </div>
         <span class="status @StatusCssClass">@StatusText</span>
     </header>
@@ -25,7 +25,7 @@
                 @if (telemetry.State == TelemetryListenerState.PortInUse)
                 {
                     <strong>UDP port @telemetry.Port is in use by another app</strong>
-                    <span>Only one app can receive the game's telemetry. Close the other app (for example the Api or Electron version of Racing Broadcast Tools), then retry.</span>
+                    <span>Only one app can receive the game's telemetry. Close the other app (for example the standalone Api or another copy of Racing Broadcast Tools), then retry.</span>
                 }
                 else
                 {
@@ -119,7 +119,7 @@
                     </div>
                     <div class="actions">
                         <button class="secondary" @onclick="() => CopyAsync(source.Url)">
-                            @(copiedUrl == source.Url ? "Copied" : "Copy URL")
+                            @CopyLabel(source.Url)
                         </button>
                     </div>
                 </div>
@@ -139,8 +139,17 @@
 @code {
     private sealed record ObsSource(string Name, string Url, string Size);
 
+    private sealed record CopyFeedback(string Url, bool Succeeded);
+
     private const double PreviewMaxWidth = 766;
     private const double PreviewMaxHeight = 540;
+
+    [SupplyParameterFromQuery(Name = "shell")]
+    public string? Shell { get; set; }
+
+    private string Subtitle => string.IsNullOrWhiteSpace(Shell)
+        ? "Blazor proof of concept"
+        : $"{Shell} + Blazor proof of concept";
 
     private IEnumerable<ObsSource> ObsSources => OverlayLayout.Widgets
         .Select(widget => new ObsSource(widget.Descriptor.DisplayName, DesktopEndpoints.Widget(widget.Key), $"{widget.Width} × {widget.Height}"))
@@ -150,7 +159,7 @@
     private bool retryFailed;
     private bool showPreview;
     private string previewKey = WidgetCatalog.All[0].Key;
-    private string? copiedUrl;
+    private CopyFeedback? copyFeedback;
 
     private string StatusText => telemetry.State switch
     {
@@ -196,15 +205,22 @@
 
     private void OnDemoDataChanged(ChangeEventArgs args) => DemoData.SetEnabled(args.Value is true);
 
+    private string CopyLabel(string url) => copyFeedback switch
+    {
+        { Succeeded: true } feedback when feedback.Url == url => "Copied",
+        { Succeeded: false } feedback when feedback.Url == url => "Copy failed",
+        _ => "Copy URL",
+    };
+
     private async Task CopyAsync(string url)
     {
-        await Clipboard.SetTextAsync(url);
-        copiedUrl = url;
+        var feedback = new CopyFeedback(url, await Clipboard.TrySetTextAsync(url));
+        copyFeedback = feedback;
         StateHasChanged();
 
         await Task.Delay(TimeSpan.FromSeconds(1.5));
-        if (copiedUrl == url)
-            copiedUrl = null;
+        if (ReferenceEquals(copyFeedback, feedback))
+            copyFeedback = null;
     }
 
     private void OnTelemetryChanged() => _ = InvokeAsync(() =>

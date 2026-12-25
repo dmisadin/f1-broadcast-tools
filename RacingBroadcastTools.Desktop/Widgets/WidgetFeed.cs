@@ -1,4 +1,5 @@
 using RacingBroadcastTools.Application.Widgets;
+using RacingBroadcastTools.Application.Widgets.Demo;
 
 namespace RacingBroadcastTools.Desktop.Widgets;
 
@@ -26,22 +27,4 @@ internal sealed class WidgetFeed<TViewModel> : IWidgetFeed<TViewModel>
     }
 
     public WidgetFrame<TViewModel> Demo() => new(demoData.Create(), IsDemo: true);
-}
-
-internal sealed class DemoDataOptions : IDemoDataOptions
-{
-    private volatile bool isEnabled = true;
-
-    public event Action? Changed;
-
-    public bool IsEnabled => isEnabled;
-
-    public void SetEnabled(bool enabled)
-    {
-        if (isEnabled == enabled)
-            return;
-
-        isEnabled = enabled;
-        Changed?.Invoke();
-    }
 }

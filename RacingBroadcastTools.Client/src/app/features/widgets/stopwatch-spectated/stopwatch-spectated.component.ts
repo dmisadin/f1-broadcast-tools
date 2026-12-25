@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { StopwatchCar, StopwatchSpectated, StopwatchSpectatedKey } from '../../../shared/models/stopwatch.model';
 import { WebSocketService } from '../../../core/services/websocket.service';
 import { StopwatchBaseComponent } from '../stopwatch-base.component';
@@ -19,7 +19,13 @@ export class StopwatchSpectatedComponent extends StopwatchBaseComponent<Stopwatc
                 private widgetApi: WidgetApiService) { super(); }
 
     ngOnInit(): void {
-        this.webSocketService.connect(this.widgetApi.getSocketUrl(StopwatchSpectatedKey));
+        const placeholder = this.placeholderData();
+        if (placeholder) {
+            this.setState(placeholder);
+            return;
+        }
+
+        this.webSocketService.connect(this.widgetApi.getSocketUrl(StopwatchSpectatedKey, this.demo()));
 
         this.webSocketService.onMessage().subscribe(data => this.setState(data));
     }
